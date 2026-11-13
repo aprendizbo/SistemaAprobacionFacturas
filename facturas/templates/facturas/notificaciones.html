@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notificaciones | Sistema de Aprobación de Facturas</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #F3F5F8;
+            color: #26364A;
+        }
+
+        header {
+            background: white;
+            padding: 18px 28px;
+            border-bottom: 1px solid #E1E6ED;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        h1 {
+            margin: 0;
+            color: #1D2D44;
+            font-size: 21px;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(29, 45, 68, 0.08);
+        }
+
+        .encabezado {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .contador {
+            background: #FCEBED;
+            color: #8F1D2C;
+            padding: 9px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .filtros {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        .filtro {
+            padding: 9px 15px;
+            border: 1px solid #D8DEE7;
+            border-radius: 6px;
+            text-decoration: none;
+            color: #526176;
+            font-size: 13px;
+        }
+
+        .filtro.activo {
+            background: #8F1D2C;
+            color: white;
+            border-color: #8F1D2C;
+        }
+
+        .notificacion {
+            border: 1px solid #E1E6ED;
+            border-left: 4px solid #8F1D2C;
+            border-radius: 7px;
+            padding: 18px;
+            margin-bottom: 13px;
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .notificacion.leida {
+            border-left-color: #AAB4C1;
+            background: #FAFBFC;
+        }
+
+        .contenido {
+            flex: 1;
+        }
+
+        .contenido h3 {
+            margin: 0 0 8px;
+            color: #1D2D44;
+            font-size: 15px;
+        }
+
+        .contenido p {
+            margin: 0 0 9px;
+            color: #526176;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .fecha {
+            color: #8995A5;
+            font-size: 12px;
+        }
+
+        .estado {
+            display: inline-block;
+            font-size: 11px;
+            padding: 5px 9px;
+            border-radius: 12px;
+            margin-top: 9px;
+            background: #FCEBED;
+            color: #8F1D2C;
+        }
+
+        .estado.leida {
+            background: #EDF0F4;
+            color: #65758B;
+        }
+
+        .boton {
+            background: #8F1D2C;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 9px 13px;
+            cursor: pointer;
+            font-size: 12px;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .boton-secundario {
+            background: #526176;
+        }
+
+        .vacio {
+            text-align: center;
+            padding: 45px 15px;
+            color: #8995A5;
+        }
+
+        .mensajes {
+            margin-bottom: 15px;
+        }
+
+        .mensaje {
+            background: #EDF7F0;
+            color: #28633B;
+            border: 1px solid #CDE8D3;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 650px) {
+            header {
+                padding: 15px;
+            }
+
+            main {
+                margin: 18px auto;
+                padding: 0 12px;
+            }
+
+            .panel {
+                padding: 17px;
+            }
+
+            .notificacion {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Sistema de Aprobación de Facturas</h1>
+    <a class="boton boton-secundario" href="{% url 'dashboard' %}">
+        Volver al panel
+    </a>
+</header>
+
+<main>
+    <section class="panel">
+
+        <div class="encabezado">
+            <div>
+                <h2>Centro de notificaciones</h2>
+                <p>Consulta tus novedades y avisos del sistema.</p>
+            </div>
+
+            <span class="contador">
+                {{ total_no_leidas }} sin leer
+            </span>
+        </div>
+
+        {% if messages %}
+            <div class="mensajes">
+                {% for message in messages %}
+                    <div class="mensaje">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <nav class="filtros">
+            <a class="filtro {% if filtro_actual == 'todas' %}activo{% endif %}"
+               href="{% url 'notificaciones' %}?filtro=todas">
+                Todas
+            </a>
+
+            <a class="filtro {% if filtro_actual == 'no_leidas' %}activo{% endif %}"
+               href="{% url 'notificaciones' %}?filtro=no_leidas">
+                Sin leer
+            </a>
+
+            <a class="filtro {% if filtro_actual == 'leidas' %}activo{% endif %}"
+               href="{% url 'notificaciones' %}?filtro=leidas">
+                Leídas
+            </a>
+        </nav>
+
+        {% for notificacion in notificaciones %}
+
+            <article class="notificacion {% if notificacion.leida %}leida{% endif %}">
+
+                <div class="contenido">
+                    <h3>{{ notificacion.titulo }}</h3>
+
+                    <p>{{ notificacion.mensaje }}</p>
+
+                    <span class="fecha">
+                        {{ notificacion.fecha_creacion|date:"d/m/Y H:i" }}
+                    </span>
+
+                    <br>
+
+                    <span class="estado {% if notificacion.leida %}leida{% endif %}">
+                        {% if notificacion.leida %}
+                            Leída
+                        {% else %}
+                            Pendiente de lectura
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                
+                    <a class="boton"
+                       href="{% url 'abrir_notificacion' notificacion.id %}">
+                        Abrir notificación
+                    </a>
+                
+                    {% if not notificacion.leida %}
+                        <form method="post"
+                              action="{% url 'marcar_notificacion_leida' notificacion.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="boton boton-secundario">
+                                Marcar como leída
+                            </button>
+                        </form>
+                    {% endif %}
+                
+                </div>
+
+            </article>
+
+        {% empty %}
+
+            <div class="vacio">
+                <h3>No tienes notificaciones</h3>
+                <p>Cuando recibas novedades, aparecerán en esta sección.</p>
+            </div>
+
+        {% endfor %}
+
+    </section>
+</main>
+
+</body>
+</html>

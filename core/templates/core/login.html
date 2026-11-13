@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar sesión | Sistema de Aprobación de Facturas</title>
+
+    <style>
+        :root {
+            --azul-oscuro: #1D2D44;
+            --azul-corporativo: #0B4A8B;
+            --rojo-vino: #8F1D2C;
+            --fondo: #F3F5F8;
+            --texto: #26364A;
+            --texto-secundario: #65758B;
+            --blanco: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: var(--fondo);
+            font-family: Arial, Helvetica, sans-serif;
+            color: var(--texto);
+        }
+
+        .contenedor {
+            width: 100%;
+            max-width: 430px;
+        }
+
+        .encabezado {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .marca {
+            color: var(--azul-corporativo);
+            font-size: 15px;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+            margin-bottom: 12px;
+        }
+
+        .encabezado h1 {
+            margin: 0;
+            color: var(--azul-oscuro);
+            font-size: 25px;
+            line-height: 1.3;
+        }
+
+        .encabezado p {
+            margin: 8px 0 0;
+            color: var(--texto-secundario);
+            font-size: 14px;
+        }
+
+        .tarjeta {
+            background: var(--blanco);
+            padding: 32px;
+            border-radius: 12px;
+            box-shadow: 0 5px 18px rgba(29, 45, 68, 0.10);
+            border-top: 4px solid var(--azul-corporativo);
+        }
+
+        .tarjeta h2 {
+            margin: 0 0 8px;
+            color: var(--azul-oscuro);
+            font-size: 21px;
+        }
+
+        .descripcion {
+            margin: 0 0 25px;
+            color: var(--texto-secundario);
+            font-size: 14px;
+        }
+
+        .campo {
+            margin-bottom: 18px;
+        }
+
+        .campo label {
+            display: block;
+            margin-bottom: 7px;
+            color: var(--azul-oscuro);
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .campo input {
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid #CBD3DD;
+            border-radius: 6px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .campo input:focus {
+            border-color: var(--azul-corporativo);
+            box-shadow: 0 0 0 3px rgba(11, 74, 139, 0.12);
+        }
+
+        .boton {
+            width: 100%;
+            margin-top: 6px;
+            padding: 13px;
+            border: none;
+            border-radius: 6px;
+            background: var(--azul-corporativo);
+            color: var(--blanco);
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .boton:hover {
+            background: var(--azul-oscuro);
+        }
+
+        .pie {
+            margin-top: 20px;
+            text-align: center;
+            color: var(--texto-secundario);
+            font-size: 12px;
+        }
+
+        .detalle-rojo {
+            width: 42px;
+            height: 4px;
+            margin: 0 auto 18px;
+            border-radius: 3px;
+            background: var(--rojo-vino);
+        }
+
+        @media (max-width: 480px) {
+            .tarjeta {
+                padding: 25px 20px;
+            }
+
+            .encabezado h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="contenedor">
+        <header class="encabezado">
+            <div class="marca">BOCCHERINI</div>
+            <h1>Sistema de Aprobación de Facturas</h1>
+            <p>Gestión y seguimiento de facturas</p>
+        </header>
+
+        <section class="tarjeta">
+            <div class="detalle-rojo"></div>
+
+            <h2>Iniciar sesión</h2>
+            <p class="descripcion">
+                Ingresa tus credenciales para continuar.
+            </p>
+
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="campo">
+                    <label for="username">Usuario</label>
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="Ingresa tu usuario"
+                        autocomplete="username"
+                        required
+                    >
+                </div>
+
+                <div class="campo">
+                    <label for="password">Contraseña</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Ingresa tu contraseña"
+                        autocomplete="current-password"
+                        required
+                    >
+                </div>
+
+                <button class="boton" type="submit">Ingresar</button>
+            </form>
+        </section>
+
+        <footer class="pie">
+            Sistema interno · Boccherini
+        </footer>
+    </main>
+</body>
+</html>

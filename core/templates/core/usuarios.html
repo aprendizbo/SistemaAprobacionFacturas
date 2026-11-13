@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Usuarios | Sistema de Aprobación de Facturas</title>
+
+    <style>
+        :root {
+            --azul-oscuro: #1D2D44;
+            --azul: #0B4A8B;
+            --rojo: #8F1D2C;
+            --fondo: #F3F5F8;
+            --texto: #26364A;
+            --gris: #65758B;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--fondo);
+            color: var(--texto);
+        }
+
+        header {
+            background: white;
+            padding: 18px 28px;
+            border-bottom: 1px solid #E1E6ED;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        header h1 {
+            margin: 0;
+            color: var(--azul-oscuro);
+            font-size: 21px;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 28px auto;
+            padding: 0 20px;
+        }
+
+        .tarjeta {
+            background: white;
+            padding: 24px;
+            margin-bottom: 22px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(29, 45, 68, 0.08);
+        }
+
+        h2 {
+            margin: 0 0 18px;
+            color: var(--azul-oscuro);
+            font-size: 20px;
+        }
+
+        .formulario {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .campo label {
+            display: block;
+            margin-bottom: 7px;
+            font-size: 14px;
+            font-weight: bold;
+            color: var(--azul-oscuro);
+        }
+
+        .campo input,
+        .campo select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #CBD3DD;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .campo input:focus,
+        .campo select:focus {
+            outline: 2px solid rgba(11, 74, 139, 0.15);
+            border-color: var(--azul);
+        }
+
+        .boton {
+            display: inline-block;
+            border: 0;
+            border-radius: 6px;
+            padding: 11px 16px;
+            background: var(--azul);
+            color: white;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .boton-secundario {
+            background: var(--rojo);
+        }
+
+        .acciones {
+            grid-column: 1 / -1;
+            margin-top: 4px;
+        }
+
+        .tabla-contenedor {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #E1E6ED;
+        }
+
+        th {
+            color: var(--azul-oscuro);
+            background: #F7F9FC;
+        }
+
+        .mensaje {
+            padding: 12px 14px;
+            margin-bottom: 16px;
+            border-radius: 6px;
+            background: #FCE8E8;
+            color: #8F1D2C;
+        }
+
+        .ayuda {
+            color: var(--gris);
+            font-size: 13px;
+            margin-top: 12px;
+        }
+
+        @media (max-width: 650px) {
+            header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .formulario {
+                grid-template-columns: 1fr;
+            }
+
+            .acciones {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Configuración de usuarios</h1>
+        <a class="boton boton-secundario" href="{% url 'dashboard' %}">
+            Volver al panel
+        </a>
+    </header>
+
+    <main>
+        {% if messages %}
+            {% for message in messages %}
+                <div class="mensaje">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <section class="tarjeta">
+            <h2>Crear usuario</h2>
+
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="formulario">
+                    <div class="campo">
+                        <label for="{{ form.username.id_for_label }}">Usuario</label>
+                        {{ form.username }}
+                    </div>
+
+                    <div class="campo">
+                        <label for="{{ form.email.id_for_label }}">Correo electrónico</label>
+                        {{ form.email }}
+                    </div>
+
+                    <div class="campo">
+                        <label for="{{ form.first_name.id_for_label }}">Nombres</label>
+                        {{ form.first_name }}
+                    </div>
+
+                    <div class="campo">
+                        <label for="{{ form.last_name.id_for_label }}">Apellidos</label>
+                        {{ form.last_name }}
+                    </div>
+
+                    <div class="campo">
+                        <label for="{{ form.perfil.id_for_label }}">Perfil</label>
+                        {{ form.perfil }}
+                    </div>
+
+                    <div class="campo">
+                        <label for="{{ form.password1.id_for_label }}">Contraseña</label>
+                        {{ form.password1 }}
+                    </div>
+
+                    <div class="campo">
+                        <label for="{{ form.password2.id_for_label }}">Confirmar contraseña</label>
+                        {{ form.password2 }}
+                    </div>
+
+                    <div class="acciones">
+                        <button class="boton" type="submit">Crear usuario</button>
+                    </div>
+                </div>
+
+                <p class="ayuda">
+                    Las contraseñas deben cumplir las reglas de seguridad configuradas en Django.
+                </p>
+            </form>
+        </section>
+
+        <section class="tarjeta">
+            <h2>Usuarios registrados</h2>
+
+            <div class="tabla-contenedor">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Usuario</th>
+                            <th>Nombre</th>
+                            <th>Correo</th>
+                            <th>Perfil</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for usuario in usuarios %}
+                            <tr>
+                                <td>{{ usuario.username }}</td>
+                                <td>{{ usuario.get_full_name|default:"—" }}</td>
+                                <td>{{ usuario.email|default:"—" }}</td>
+                                <td>{{ usuario.get_perfil_display }}</td>
+                                <td>
+                                    {% if usuario.is_active %}Activo{% else %}Inactivo{% endif %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="5">No hay usuarios registrados.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

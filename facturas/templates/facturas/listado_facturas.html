@@ -1,0 +1,522 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Listado de facturas | Boccherini</title>
+
+    <style>
+        :root {
+            --vino: #8F1D2C;
+            --vino-oscuro: #701522;
+            --azul: #1D2D44;
+            --fondo: #F3F5F8;
+            --blanco: #FFFFFF;
+            --texto: #263445;
+            --gris: #718096;
+            --borde: #E2E8F0;
+            --verde: #168653;
+            --amarillo: #B7791F;
+            --rojo: #C53030;
+            --sombra: 0 5px 20px rgba(29,45,68,.07);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: var(--fondo);
+            color: var(--texto);
+        }
+
+        header {
+            background: var(--azul);
+            color: white;
+            padding: 19px 35px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .marca {
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .marca span {
+            color: #DCA5AD;
+        }
+
+        .encabezado-derecho {
+            font-size: 13px;
+            color: #D8DEE8;
+        }
+
+        main {
+            width: min(1450px, 94%);
+            margin: 32px auto;
+        }
+
+        .titulo {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .titulo h1 {
+            color: var(--azul);
+            font-size: 27px;
+            margin: 0 0 7px;
+        }
+
+        .titulo p {
+            margin: 0;
+            color: var(--gris);
+            font-size: 14px;
+        }
+
+        .boton {
+            display: inline-block;
+            padding: 11px 17px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .boton-vino {
+            background: var(--vino);
+            color: white;
+        }
+
+        .boton-vino:hover {
+            background: var(--vino-oscuro);
+        }
+
+        .boton-azul {
+            background: var(--azul);
+            color: white;
+        }
+
+        .boton-claro {
+            background: #EDF0F5;
+            color: var(--azul);
+        }
+
+        .panel {
+            background: var(--blanco);
+            border-radius: 12px;
+            padding: 23px;
+            box-shadow: var(--sombra);
+            margin-bottom: 23px;
+        }
+
+        .panel h2 {
+            margin: 0 0 19px;
+            color: var(--azul);
+            font-size: 17px;
+        }
+
+        .filtros {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr auto;
+            gap: 13px;
+            align-items: end;
+        }
+
+        .campo label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #526174;
+            margin-bottom: 7px;
+        }
+
+        .campo input,
+        .campo select {
+            width: 100%;
+            height: 41px;
+            padding: 8px 11px;
+            border: 1px solid var(--borde);
+            border-radius: 7px;
+            outline: none;
+            background: white;
+            color: var(--texto);
+            font-size: 13px;
+        }
+
+        .campo input:focus,
+        .campo select:focus {
+            border-color: var(--vino);
+            box-shadow: 0 0 0 3px rgba(143,29,44,.09);
+        }
+
+        .acciones-filtro {
+            display: flex;
+            gap: 7px;
+        }
+
+        .tabla-contenedor {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        thead {
+            background: #F5F6F9;
+        }
+
+        th {
+            padding: 14px 13px;
+            color: #596779;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 15px 13px;
+            border-bottom: 1px solid #EDF0F4;
+            font-size: 13px;
+            vertical-align: middle;
+        }
+
+        tbody tr:hover {
+            background: #FAFBFD;
+        }
+
+        .numero {
+            font-weight: 800;
+            color: var(--azul);
+        }
+
+        .proveedor {
+            font-weight: 600;
+        }
+
+        .valor {
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .estado {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .pendiente {
+            background: #FFF3CD;
+            color: #856404;
+        }
+
+        .aprobada {
+            background: #D9F2E5;
+            color: #176B43;
+        }
+
+        .rechazada {
+            background: #FCE0E0;
+            color: #A52828;
+        }
+
+        .vencida {
+            background: #FCE8D5;
+            color: #9A4D0C;
+        }
+
+        .accion-detalle {
+            color: var(--vino);
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .accion-detalle:hover {
+            text-decoration: underline;
+        }
+
+        .sin-resultados {
+            text-align: center;
+            padding: 45px 15px;
+            color: var(--gris);
+        }
+
+        .sin-resultados strong {
+            display: block;
+            color: var(--azul);
+            font-size: 16px;
+            margin-bottom: 7px;
+        }
+
+        .mensajes {
+            margin-bottom: 18px;
+        }
+
+        .mensaje {
+            padding: 12px 15px;
+            background: #FFF3CD;
+            border-left: 4px solid var(--amarillo);
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .pie {
+            text-align: center;
+            color: var(--gris);
+            font-size: 11px;
+            padding: 20px;
+        }
+
+        @media (max-width: 1050px) {
+            .filtros {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 17px;
+            }
+
+            main {
+                width: 94%;
+                margin: 22px auto;
+            }
+
+            .titulo h1 {
+                font-size: 22px;
+            }
+
+            .filtros {
+                grid-template-columns: 1fr;
+            }
+
+            .panel {
+                padding: 16px;
+            }
+
+            .acciones-filtro {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="marca">BOCCHERINI <span>|</span> GESTIÓN DE FACTURAS</div>
+    <div class="encabezado-derecho">Sistema corporativo de aprobación</div>
+</header>
+
+<main>
+
+    <section class="titulo">
+        <div>
+            <h1>Listado de facturas</h1>
+            <p>Consulta, seguimiento y control de documentos registrados.</p>
+        </div>
+
+        <div>
+            <a href="{% url 'dashboard' %}" class="boton boton-azul">
+                Volver al panel
+            </a>
+
+            {% if request.user.perfil == "ADMINISTRADOR" or request.user.perfil == "CARGADOR" %}
+                <a href="{% url 'cargar_factura' %}" class="boton boton-vino">
+                    + Nueva factura
+                </a>
+            {% endif %}
+        </div>
+    </section>
+
+    {% if messages %}
+        <div class="mensajes">
+            {% for message in messages %}
+                <div class="mensaje">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <section class="panel">
+        <h2>Filtros de búsqueda</h2>
+
+        <form method="GET">
+            <div class="filtros">
+
+                <div class="campo">
+                    <label for="buscar">Número de factura o proveedor</label>
+                    <input
+                        type="search"
+                        id="buscar"
+                        name="buscar"
+                        value="{{ busqueda }}"
+                        placeholder="Escribe para buscar..."
+                    >
+                </div>
+
+                <div class="campo">
+                    <label for="estado">Estado</label>
+                    <select name="estado" id="estado">
+                        <option value="">Todos los estados</option>
+                        {% for codigo, nombre in estados_validos %}
+                            {% if codigo != "ELIMINADA" %}
+                                <option value="{{ codigo }}"
+                                    {% if estado == codigo %}selected{% endif %}>
+                                    {{ nombre }}
+                                </option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="desde">Fecha inicial de registro</label>
+                    <input
+                        type="date"
+                        id="desde"
+                        name="desde"
+                        value="{{ desde }}"
+                    >
+                </div>
+
+                <div class="campo">
+                    <label for="hasta">Fecha final de registro</label>
+                    <input
+                        type="date"
+                        id="hasta"
+                        name="hasta"
+                        value="{{ hasta }}"
+                    >
+                </div>
+
+                <div class="acciones-filtro">
+                    <button type="submit" class="boton boton-vino">
+                        Buscar
+                    </button>
+
+                    <a href="{% url 'listado_facturas' %}"
+                       class="boton boton-claro">
+                        Limpiar
+                    </a>
+                </div>
+
+            </div>
+        </form>
+    </section>
+
+    <section class="panel">
+        <h2>Documentos registrados</h2>
+
+        <div class="tabla-contenedor">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Número</th>
+                        <th>Proveedor</th>
+                        <th>Fecha emisión</th>
+                        <th>Fecha registro</th>
+                        <th>Valor</th>
+                        <th>Estado</th>
+                        <th>Documentos</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for factura in facturas %}
+                        <tr>
+                            <td class="numero">
+                                {{ factura.numero_factura }}
+                            </td>
+
+                            <td class="proveedor">
+                                {{ factura.proveedor }}
+                            </td>
+
+                            <td>
+                                {{ factura.fecha_emision|date:"d/m/Y" }}
+                            </td>
+
+                            <td>
+                                {{ factura.fecha_creacion|date:"d/m/Y H:i" }}
+                            </td>
+
+                            <td class="valor">
+                                $ {{ factura.valor|floatformat:2 }}
+                            </td>
+
+                            <td>
+                                {% if factura.estado == "PENDIENTE" %}
+                                    <span class="estado pendiente">Pendiente</span>
+                                {% elif factura.estado == "APROBADA" %}
+                                    <span class="estado aprobada">Aprobada</span>
+                                {% elif factura.estado == "RECHAZADA" %}
+                                    <span class="estado rechazada">Rechazada</span>
+                                {% elif factura.estado == "VENCIDA" %}
+                                    <span class="estado vencida">Vencida</span>
+                                {% else %}
+                                    <span class="estado">{{ factura.get_estado_display }}</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ factura.documentos.all|length }}
+                            </td>
+
+                            <td>
+                                <a
+                                    href="{% url 'detalle_factura' factura_id=factura.pk %}"
+                                    class="accion-detalle"
+                                >
+                                    Ver detalle →
+                                </a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="8">
+                                <div class="sin-resultados">
+                                    <strong>No se encontraron facturas</strong>
+                                    No hay documentos que coincidan con los filtros seleccionados.
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+<footer class="pie">
+    Boccherini · Sistema de Aprobación de Facturas · Uso interno corporativo
+</footer>
+
+</body>
+</html>

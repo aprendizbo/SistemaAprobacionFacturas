@@ -1,0 +1,492 @@
+{# La plantilla utiliza los datos enviados por la vista detalle_factura #}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle de factura | Boccherini</title>
+<style>
+    :root {
+        --vino: #8F1D2C;
+        --vino-oscuro: #701522;
+        --azul: #1D2D44;
+        --fondo: #F3F5F8;
+        --blanco: #FFFFFF;
+        --texto: #263445;
+        --gris: #697586;
+        --borde: #E1E6ED;
+        --verde: #16804A;
+        --rojo: #B42318;
+        --naranja: #B76E00;
+        --sombra: 0 5px 18px rgba(29,45,68,.07);
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        background: var(--fondo);
+        color: var(--texto);
+        font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    .encabezado {
+        background: var(--azul);
+        color: white;
+        padding: 22px 5%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+    .marca {
+        font-size: 21px;
+        font-weight: 800;
+        letter-spacing: .5px;
+    }
+
+    .marca span {
+        color: #E6AAB2;
+    }
+
+    .submarca {
+        font-size: 12px;
+        color: #D6DDE7;
+        margin-top: 4px;
+    }
+
+    .contenedor {
+        width: min(1250px, 92%);
+        margin: 30px auto;
+    }
+
+    .superior {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+    }
+
+    h1 {
+        font-size: 25px;
+        margin: 0;
+        color: var(--azul);
+    }
+
+    .subtitulo {
+        color: var(--gris);
+        margin-top: 6px;
+        font-size: 14px;
+    }
+
+    .boton {
+        display: inline-block;
+        text-decoration: none;
+        border: 0;
+        border-radius: 7px;
+        padding: 11px 16px;
+        font-weight: 650;
+        font-size: 13px;
+        cursor: pointer;
+        background: var(--vino);
+        color: white;
+    }
+
+    .boton:hover {
+        background: var(--vino-oscuro);
+    }
+
+    .tarjeta {
+        background: var(--blanco);
+        border: 1px solid var(--borde);
+        border-radius: 11px;
+        padding: 22px;
+        margin-bottom: 20px;
+        box-shadow: var(--sombra);
+    }
+
+    .titulo-seccion {
+        font-size: 17px;
+        font-weight: 750;
+        color: var(--azul);
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--borde);
+        margin: 0 0 18px;
+    }
+
+    .datos {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 20px;
+    }
+
+    .dato small {
+        display: block;
+        color: var(--gris);
+        font-size: 12px;
+        margin-bottom: 7px;
+    }
+
+    .dato strong {
+        font-size: 14px;
+        overflow-wrap: anywhere;
+    }
+
+    .estado {
+        display: inline-block;
+        padding: 6px 11px;
+        border-radius: 20px;
+        background: #E8EDF3;
+        color: var(--azul);
+        font-size: 12px;
+        font-weight: 750;
+    }
+
+    .estado-aprobada {
+        background: #E3F5EA;
+        color: var(--verde);
+    }
+
+    .estado-rechazada,
+    .estado-eliminada {
+        background: #FCE9E7;
+        color: var(--rojo);
+    }
+
+    .estado-vencida {
+        background: #FFF2D8;
+        color: var(--naranja);
+    }
+
+    .tabla-contenedor {
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        min-width: 650px;
+    }
+
+    th {
+        text-align: left;
+        color: var(--azul);
+        background: #F5F7FA;
+        padding: 13px;
+        font-weight: 750;
+    }
+
+    td {
+        padding: 13px;
+        border-bottom: 1px solid var(--borde);
+        vertical-align: top;
+    }
+
+    .archivo {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 13px 0;
+        border-bottom: 1px solid var(--borde);
+        flex-wrap: wrap;
+    }
+
+    .archivo:last-child {
+        border-bottom: 0;
+    }
+
+    .archivo a {
+        color: var(--vino);
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .archivo a:hover {
+        text-decoration: underline;
+    }
+
+    .comentario {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        max-width: 350px;
+    }
+
+    .vacio {
+        padding: 22px;
+        text-align: center;
+        color: var(--gris);
+        background: #F8F9FB;
+        border-radius: 8px;
+        font-size: 13px;
+    }
+
+    .mensaje {
+        padding: 12px 15px;
+        border-radius: 8px;
+        background: #E8EDF3;
+        margin-bottom: 15px;
+        font-size: 13px;
+    }
+
+    .pie {
+        text-align: center;
+        color: var(--gris);
+        font-size: 12px;
+        padding: 20px;
+    }
+
+    @media (max-width: 600px) {
+        .contenedor {
+            width: 94%;
+            margin: 18px auto;
+        }
+
+        .tarjeta {
+            padding: 16px;
+        }
+
+        h1 {
+            font-size: 21px;
+        }
+    }
+</style>
+</head>
+<body>
+<header class="encabezado">
+    <div>
+        <div class="marca">BOCCHERINI <span>|</span></div>
+        <div class="submarca">Sistema de aprobación y seguimiento de facturas</div>
+    </div>
+<a href="{% url 'notificaciones' %}" class="boton">
+    Volver a notificaciones
+</a>
+</header>
+<main class="contenedor">
+<div class="superior">
+    <div>
+        <h1>Detalle de factura</h1>
+        <div class="subtitulo">
+            Consulta de información, documentos y trazabilidad.
+        </div>
+    </div>
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="mensaje">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+
+<section class="tarjeta">
+    <h2 class="titulo-seccion">Información general</h2>
+
+    <div class="datos">
+        <div class="dato">
+            <small>Número de factura</small>
+            <strong>{{ factura.numero_factura }}</strong>
+        </div>
+
+        <div class="dato">
+            <small>Proveedor</small>
+            <strong>{{ factura.proveedor }}</strong>
+        </div>
+
+        <div class="dato">
+            <small>Valor</small>
+            <strong>${{ factura.valor|floatformat:2 }}</strong>
+        </div>
+
+        <div class="dato">
+            <small>Estado actual</small>
+            <strong>
+                <span class="estado estado-{{ factura.estado|lower }}">
+                    {{ factura.get_estado_display }}
+                </span>
+            </strong>
+        </div>
+
+        <div class="dato">
+            <small>Fecha de emisión</small>
+            <strong>{{ factura.fecha_emision|date:"d/m/Y" }}</strong>
+        </div>
+
+        <div class="dato">
+            <small>Fecha de vencimiento</small>
+            <strong>{{ factura.fecha_vencimiento|date:"d/m/Y" }}</strong>
+        </div>
+
+        <div class="dato">
+            <small>Cargada por</small>
+            <strong>{{ factura.cargada_por.get_full_name|default:factura.cargada_por.username }}</strong>
+        </div>
+
+        <div class="dato">
+            <small>Fecha de registro</small>
+            <strong>{{ factura.fecha_creacion|date:"d/m/Y H:i" }}</strong>
+        </div>
+
+        <div class="dato">
+            <small>Última actualización</small>
+            <strong>{{ factura.fecha_actualizacion|date:"d/m/Y H:i" }}</strong>
+        </div>
+    </div>
+
+    {% if factura.eliminada_logicamente %}
+        <div class="mensaje" style="margin-top:20px;">
+            <strong>Factura eliminada lógicamente.</strong><br>
+            Motivo: {{ factura.motivo_eliminacion|default:"No especificado" }}<br>
+            Responsable: {{ factura.eliminada_por.get_full_name|default:factura.eliminada_por.username|default:"No registrado" }}<br>
+            Fecha: {{ factura.fecha_eliminacion|date:"d/m/Y H:i"|default:"No registrada" }}
+        </div>
+    {% endif %}
+</section>
+
+<section class="tarjeta">
+    <h2 class="titulo-seccion">Documentos adjuntos</h2>
+
+    {% for documento in factura.documentos.all %}
+        <div class="archivo">
+            <div>
+                <strong>{{ documento.nombre_original|default:"Documento sin nombre" }}</strong><br>
+                <small style="color:#697586;">
+                    Cargado: {{ documento.fecha_carga|date:"d/m/Y H:i" }}
+                </small>
+            </div>
+
+            <a href="{{ documento.archivo.url }}" target="_blank" rel="noopener noreferrer">
+                Abrir documento
+            </a>
+        </div>
+    {% empty %}
+        <div class="vacio">
+            Esta factura no tiene documentos adjuntos.
+        </div>
+    {% endfor %}
+</section>
+
+<section class="tarjeta">
+    <h2 class="titulo-seccion">Historial de aprobación</h2>
+
+    {% for solicitud in factura.solicitudes_aprobacion.all %}
+        <div style="padding:16px 0; border-bottom:1px solid #E1E6ED;">
+            <div class="datos">
+                <div class="dato">
+                    <small>Número de intento</small>
+                    <strong>{{ solicitud.numero_intento }}</strong>
+                </div>
+
+                <div class="dato">
+                    <small>Estado</small>
+                    <strong>
+                        <span class="estado estado-{{ solicitud.estado|lower }}">
+                            {{ solicitud.get_estado_display }}
+                        </span>
+                    </strong>
+                </div>
+
+                <div class="dato">
+                    <small>Fecha de asignación</small>
+                    <strong>{{ solicitud.fecha_asignacion|date:"d/m/Y H:i" }}</strong>
+                </div>
+
+                <div class="dato">
+                    <small>Fecha límite</small>
+                    <strong>{{ solicitud.fecha_limite|date:"d/m/Y H:i" }}</strong>
+                </div>
+
+                <div class="dato">
+                    <small>Fecha de decisión</small>
+                    <strong>
+                        {{ solicitud.fecha_decision|date:"d/m/Y H:i"|default:"Sin decisión" }}
+                    </strong>
+                </div>
+
+                <div class="dato">
+                    <small>Decidido por</small>
+                    <strong>
+                        {{ solicitud.decidido_por.get_full_name|default:solicitud.decidido_por.username|default:"Pendiente" }}
+                    </strong>
+                </div>
+            </div>
+
+            <div style="margin-top:18px;">
+                <small style="color:#697586;">Comentario de la decisión</small>
+                <div class="comentario" style="margin-top:7px;">
+                    {{ solicitud.comentario|default:"Sin comentarios registrados." }}
+                </div>
+            </div>
+
+            <div style="margin-top:18px;">
+                <strong style="font-size:13px;">Aprobadores notificados</strong>
+
+                {% for asignacion in solicitud.aprobadores_asignados.all %}
+                    <div style="margin-top:9px; font-size:13px;">
+                        {{ asignacion.aprobador.get_full_name|default:asignacion.aprobador.username }}
+                        <span style="color:#697586;">
+                            — Notificado:
+                            {{ asignacion.fecha_notificacion|date:"d/m/Y H:i"|default:"Sin fecha registrada" }}
+                        </span>
+                    </div>
+                {% empty %}
+                    <div class="subtitulo">No hay aprobadores registrados.</div>
+                {% endfor %}
+            </div>
+        </div>
+    {% empty %}
+        <div class="vacio">
+            Esta factura todavía no tiene solicitudes de aprobación.
+        </div>
+    {% endfor %}
+</section>
+
+<section class="tarjeta">
+    <h2 class="titulo-seccion">Trazabilidad y auditoría</h2>
+
+    <div class="tabla-contenedor">
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Acción</th>
+                    <th>Responsable</th>
+                    <th>Descripción</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for registro in auditoria %}
+                    <tr>
+                        <td>{{ registro.fecha|date:"d/m/Y H:i:s" }}</td>
+                        <td>{{ registro.get_accion_display }}</td>
+                        <td>
+                            {{ registro.usuario.get_full_name|default:registro.usuario.username|default:"Sistema" }}
+                        </td>
+                        <td>{{ registro.descripcion }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="4">
+                            <div class="vacio">
+                                No existen eventos de auditoría registrados para esta factura.
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+</main>
+<footer class="pie">
+    Boccherini · Sistema de aprobación de facturas
+</footer>
+</body>
+</html>
