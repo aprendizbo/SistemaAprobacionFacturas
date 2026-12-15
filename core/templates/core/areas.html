@@ -1,0 +1,519 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Áreas | Boccherini S.A.S.</title>
+    <style>
+        :root {
+            --nav-azul: #0F1F38;
+            --azul: #1D2D44;
+            --azul-corp: #00538C;
+            --vino: #8F1D2C;
+            --vino-hover: #711522;
+            --fondo: #F3F5F8;
+            --texto: #263445;
+            --gris: #64748B;
+            --borde: #E2E8F0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        body {
+            background: var(--fondo);
+            color: var(--texto);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header.topbar {
+            background: var(--nav-azul);
+            color: #FFFFFF;
+            padding: 14px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .marca {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo-pill {
+            background: #FFFFFF;
+            padding: 6px 14px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+        }
+
+        .marca-logo {
+            height: 30px;
+            width: auto;
+            display: block;
+        }
+
+        .marca-texto {
+            font-size: 16px;
+            font-weight: 700;
+            color: #FFFFFF;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+        }
+
+        .nav-acciones {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .usuario-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #E2E8F0;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .btn-header {
+            display: inline-block;
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #FFFFFF;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: background 0.2s;
+        }
+
+        .btn-header:hover {
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .btn-header-vino {
+            background: var(--vino);
+            border-color: var(--vino);
+        }
+
+        .btn-header-vino:hover {
+            background: var(--vino-hover);
+        }
+
+        main.container {
+            flex: 1;
+            width: 100%;
+            max-width: 1200px;
+            margin: 28px auto;
+            padding: 0 22px;
+        }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            font-size: 13.5px;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            background: #DCFCE7;
+            color: #166534;
+            border: 1px solid #BBF7D0;
+        }
+
+        .alert-error {
+            background: #FEE2E2;
+            color: #991B1B;
+            border: 1px solid #FECACA;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        @media (max-width: 860px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: #FFFFFF;
+            border-radius: 12px;
+            padding: 22px 24px;
+            box-shadow: 0 3px 12px rgba(29, 45, 68, 0.05);
+            border: 1px solid var(--borde);
+        }
+
+        .card h2 {
+            font-size: 16.5px;
+            color: var(--azul);
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--borde);
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--azul);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        .form-group input:focus {
+            border-color: var(--azul-corp);
+            box-shadow: 0 0 0 3px rgba(0, 83, 140, 0.12);
+        }
+
+        .hint {
+            font-size: 12px;
+            color: var(--gris);
+            margin-top: 5px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: none;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--azul);
+            color: #FFFFFF;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background: var(--azul-corp);
+        }
+
+        .btn-sm {
+            padding: 6px 11px;
+            font-size: 12px;
+            border-radius: 6px;
+        }
+
+        .btn-edit {
+            background: #E8EEF5;
+            color: var(--azul);
+        }
+
+        .btn-edit:hover {
+            background: #D6E1EE;
+        }
+
+        .btn-toggle-off {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+
+        .btn-toggle-on {
+            background: #DCFCE7;
+            color: #166534;
+        }
+
+        .tabla-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+        }
+
+        th {
+            text-align: left;
+            padding: 11px 12px;
+            background: #F8FAFC;
+            color: #475569;
+            font-size: 11.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            font-weight: 700;
+            border-bottom: 1px solid var(--borde);
+        }
+
+        td {
+            padding: 11px 12px;
+            border-bottom: 1px solid #F1F5F9;
+            vertical-align: middle;
+        }
+
+        tbody tr:hover {
+            background: #FAFBFD;
+        }
+
+        .badge-sigla {
+            display: inline-block;
+            background: var(--azul);
+            color: #FFFFFF;
+            padding: 3px 9px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-activa {
+            background: #DCFCE7;
+            color: #166534;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-inactiva {
+            background: #F1F5F9;
+            color: #64748B;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .modal-bg {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            justify-content: center;
+            align-items: center;
+            z-index: 50;
+            padding: 20px;
+        }
+
+        .modal {
+            background: #FFFFFF;
+            border-radius: 12px;
+            padding: 24px;
+            width: 100%;
+            max-width: 430px;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        footer.pie-corporativo {
+            background: var(--nav-azul);
+            color: #CBD5E1;
+            text-align: center;
+            padding: 15px 20px;
+            font-size: 12px;
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="marca">
+            <div class="logo-pill">
+                <img src="{% static 'core/img/logo_boccherini.webp' %}" alt="Boccherini" class="marca-logo">
+            </div>
+            <span class="marca-texto">Gestión de Áreas</span>
+        </div>
+
+        <div class="nav-acciones">
+            <div class="usuario-pill" title="Usuario activo">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                    <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z"/>
+                </svg>
+                <span>{{ request.user.get_full_name|default:request.user.username }}</span>
+            </div>
+
+            <a href="{% url 'listado_facturas' %}" class="btn-header">Facturas</a>
+            <a href="{% url 'reportes_excel' %}" class="btn-header">Reportes Excel</a>
+            <a href="{% url 'usuarios' %}" class="btn-header">Usuarios</a>
+            <a href="{% url 'dashboard' %}" class="btn-header btn-header-vino">Volver al panel</a>
+        </div>
+    </header>
+
+    <main class="container">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert {% if message.tags == 'error' %}alert-error{% else %}alert-success{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="grid">
+            <section class="card">
+                <h2>Nueva área</h2>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="accion" value="crear">
+                    <div class="form-group">
+                        <label for="nombre">Nombre del área</label>
+                        <input type="text" id="nombre" name="nombre" placeholder="Ej: Tecnologías de la Información" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="sigla">Sigla (Libro en Excel)</label>
+                        <input type="text" id="sigla" name="sigla" maxlength="10" placeholder="Ej: TIC" style="text-transform: uppercase;" required>
+                        <div class="hint">Se usará como pestaña en el reporte Excel (máx. 10 caracteres).</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="centro_costo">Centro de costo (Opcional)</label>
+                        <input type="text" id="centro_costo" name="centro_costo" placeholder="Ej: CC-104">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Guardar área</button>
+                </form>
+            </section>
+
+            <section class="card">
+                <h2>Áreas configuradas ({{ areas|length }})</h2>
+                <div class="tabla-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Sigla</th>
+                                <th>Nombre del área</th>
+                                <th>Centro de costo</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for area in areas %}
+                            <tr>
+                                <td><span class="badge-sigla">{{ area.sigla }}</span></td>
+                                <td><strong>{{ area.nombre }}</strong></td>
+                                <td>{{ area.centro_costo|default:"—" }}</td>
+                                <td>
+                                    {% if area.activa %}
+                                        <span class="badge-activa">Activa</span>
+                                    {% else %}
+                                        <span class="badge-inactiva">Inactiva</span>
+                                    {% endif %}
+                                </td>
+                                <td class="actions">
+                                    <button type="button" class="btn btn-sm btn-edit"
+                                        data-id="{{ area.id }}"
+                                        data-nombre="{{ area.nombre }}"
+                                        data-sigla="{{ area.sigla }}"
+                                        data-cc="{{ area.centro_costo|default_if_none:'' }}"
+                                        onclick="abrirModalEditar(this)">
+                                        Editar
+                                    </button>
+                                    <form method="post" style="display:inline;">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="accion" value="toggle_estado">
+                                        <input type="hidden" name="area_id" value="{{ area.id }}">
+                                        <button type="submit" class="btn btn-sm {% if area.activa %}btn-toggle-off{% else %}btn-toggle-on{% endif %}">
+                                            {% if area.activa %}Desactivar{% else %}Activar{% endif %}
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" style="text-align:center; color:#64748b; padding: 24px;">
+                                    Aún no hay áreas creadas. Registra la primera en el panel izquierdo.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <div class="modal-bg" id="modalEditar">
+        <div class="modal">
+            <h2 style="margin-bottom:14px; color:var(--azul);">Editar área</h2>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="accion" value="editar">
+                <input type="hidden" name="area_id" id="edit_area_id">
+                <div class="form-group">
+                    <label>Nombre del área</label>
+                    <input type="text" name="nombre" id="edit_nombre" required>
+                </div>
+                <div class="form-group">
+                    <label>Sigla (Libro Excel)</label>
+                    <input type="text" name="sigla" id="edit_sigla" maxlength="10" style="text-transform: uppercase;" required>
+                </div>
+                <div class="form-group">
+                    <label>Centro de costo</label>
+                    <input type="text" name="centro_costo" id="edit_centro_costo">
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                    <button type="button" class="btn" style="background:#e2e8f0; color:#334155;" onclick="cerrarModal()">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer class="pie-corporativo">
+        © 2026 Boccherini S.A.S. | Módulo de Aprobación de Facturas — Válido únicamente para uso interno de la empresa
+    </footer>
+
+    <script>
+        function abrirModalEditar(btn) {
+            document.getElementById('edit_area_id').value = btn.dataset.id;
+            document.getElementById('edit_nombre').value = btn.dataset.nombre;
+            document.getElementById('edit_sigla').value = btn.dataset.sigla;
+            document.getElementById('edit_centro_costo').value = btn.dataset.cc;
+            document.getElementById('modalEditar').style.display = 'flex';
+        }
+        function cerrarModal() {
+            document.getElementById('modalEditar').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

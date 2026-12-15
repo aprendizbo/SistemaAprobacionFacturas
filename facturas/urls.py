@@ -7,6 +7,19 @@ from facturas.views import (
     detalle_factura,
     cargar_factura,
     listado_facturas,
+    reenviar_factura_view,
+)
+from facturas.views.facturas import (
+    finalizar_factura_view,
+    ver_documento_factura,
+)
+from facturas.views.aprobaciones import (
+    bandeja_aprobador_view,
+    revisar_solicitud_view,
+)
+from facturas.views.reportes import (
+    reportes_excel_view,
+    descargar_excel_view,
 )
 
 urlpatterns = [
@@ -31,6 +44,21 @@ urlpatterns = [
         name="detalle_factura",
     ),
     path(
+        "factura/<int:factura_id>/reenviar/",
+        reenviar_factura_view,
+        name="reenviar_factura",
+    ),
+    path(
+        "factura/<int:factura_id>/finalizar/",
+        finalizar_factura_view,
+        name="finalizar_factura",
+    ),
+    path(
+        "documento/<int:documento_id>/ver/",
+        ver_documento_factura,
+        name="ver_documento_factura",
+    ),
+    path(
         "cargar/",
         cargar_factura,
         name="cargar_factura",
@@ -39,5 +67,25 @@ urlpatterns = [
         "listado/",
         listado_facturas,
         name="listado_facturas",
+    ),
+    path(
+        "aprobaciones/",
+        bandeja_aprobador_view,
+        name="bandeja_aprobador",
+    ),
+    path(
+        "aprobaciones/<int:solicitud_id>/revisar/",
+        revisar_solicitud_view,
+        name="revisar_solicitud",
+    ),
+    path(
+        "reportes/",
+        reportes_excel_view,
+        name="reportes_excel",
+    ),
+    path(
+        "reportes/descargar/",
+        descargar_excel_view,
+        name="descargar_excel",
     ),
 ]

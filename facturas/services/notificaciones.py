@@ -1,31 +1,43 @@
-﻿
-from django.contrib.auth import get_user_model
+﻿from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.db.models import Q
-from facturas.services.cola_correos import calcular_fecha_programada
 
 from facturas.models import (
-    SolicitudAprobacion,
-    NotificacionInterna,
     NotificacionCorreo,
+    NotificacionInterna,
     RegistroAuditoria,
+    SolicitudAprobacion,
 )
+from facturas.services.cola_correos import calcular_fecha_programada
 
 Usuario = get_user_model()
 
 
-def _obtener_destinatarios_nueva_factura():
-    return Usuario.objects.filter(
-        is_active=True,
-        perfil__in=["APROBADOR", "SEGUIMIENTO"],
-    ).order_by("id")
+def _obtener_destinatarios_nueva_factura(solicitud):
+    factura = solicitud.factura
+    filtro_aprobadores = Q(is_active=True, perfil="APROBADOR")
+
+    if factura.area_id:
+        filtro_aprobadores &= Q(area_id=factura.area_id)
+
+    return (
+        Usuario.objects.filter(
+            filtro_aprobadores | Q(is_active=True, perfil="SEGUIMIENTO")
+        )
+        .distinct()
+        .order_by("id")
+    )
 
 
 def _obtener_destinatarios_decision(factura):
-    return Usuario.objects.filter(
-        Q(pk=factura.cargada_por_id, is_active=True)
-        | Q(is_active=True, perfil="SEGUIMIENTO")
-    ).order_by("id")
+    return (
+        Usuario.objects.filter(
+            Q(pk=factura.cargada_por_id, is_active=True)
+            | Q(is_active=True, perfil="SEGUIMIENTO")
+        )
+        .distinct()
+        .order_by("id")
+    )
 
 
 @transaction.atomic
@@ -51,7 +63,6 @@ def _registrar_notificaciones(
     }
 
     for destinatario in destinatarios:
-
         notificacion, creada = NotificacionInterna.objects.get_or_create(
             destinatario=destinatario,
             solicitud=solicitud,
@@ -117,16 +128,18 @@ def _registrar_notificaciones(
 @transaction.atomic
 def notificar_nueva_factura(solicitud, usuario_responsable=None):
     factura = solicitud.factura
-    destinatarios = _obtener_destinatarios_nueva_factura()
+    destinatarios = _obtener_destinatarios_nueva_factura(solicitud)
+    area_txt = f" para el área {factura.area.sigla} - {factura.area.nombre}" if factura.area else ""
 
     return _registrar_notificaciones(
         solicitud=solicitud,
         destinatarios=destinatarios,
         tipo_interno=NotificacionInterna.Tipo.NUEVA_FACTURA,
-        titulo="Nueva factura pendiente de aprobaciÃ³n",
+        titulo="Nueva factura pendiente de aprobación",
         mensaje=(
             f"La factura {factura.numero_factura}, del proveedor "
-            f"{factura.proveedor}, estÃ¡ pendiente de revisiÃ³n."
+            f"{factura.proveedor}{area_txt}, está pendiente de revisión "
+            f"(intento #{solicitud.numero_intento})."
         ),
         tipo_correo=NotificacionCorreo.Tipo.NUEVA_FACTURA,
         asunto=f"Nueva factura pendiente: {factura.numero_factura}",
@@ -143,7 +156,12 @@ def notificar_decision_aprobacion(solicitud, usuario_responsable=None):
         tipo_correo = NotificacionCorreo.Tipo.FACTURA_APROBADA
         titulo = "Factura aprobada"
         asunto = f"Factura aprobada: {factura.numero_factura}"
-        mensaje = f"La factura {factura.numero_factura} ha sido aprobada."
+        mensaje = (
+            f"La factura {factura.numero_factura} ha sido aprobada. "
+            f"Observación: {solicitud.comentario}"
+            if solicitud.comentario
+            else f"La factura {factura.numero_factura} ha sido aprobada."
+        )
 
     elif solicitud.estado == SolicitudAprobacion.Estado.RECHAZADA:
         tipo_interno = NotificacionInterna.Tipo.FACTURA_RECHAZADA
@@ -152,7 +170,7 @@ def notificar_decision_aprobacion(solicitud, usuario_responsable=None):
         asunto = f"Factura rechazada: {factura.numero_factura}"
         mensaje = (
             f"La factura {factura.numero_factura} ha sido rechazada. "
-            f"ObservaciÃ³n: {solicitud.comentario}"
+            f"Observación: {solicitud.comentario}"
         )
 
     else:
@@ -172,6 +190,3 @@ def notificar_decision_aprobacion(solicitud, usuario_responsable=None):
         asunto=asunto,
         usuario_responsable=usuario_responsable,
     )
-
-
-

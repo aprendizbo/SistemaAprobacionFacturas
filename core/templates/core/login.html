@@ -1,86 +1,82 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Iniciar sesión | Sistema de Aprobación de Facturas</title>
-
     <style>
         :root {
+            --azul-corporativo: #00538C;
             --azul-oscuro: #1D2D44;
-            --azul-corporativo: #0B4A8B;
-            --rojo-vino: #8F1D2C;
-            --fondo: #F3F5F8;
-            --texto: #26364A;
-            --texto-secundario: #65758B;
-            --blanco: #FFFFFF;
+            --vino: #8F1D2C;
+            --vino-hover: #701522;
+            --fondo: #F1F5F9;
+            --texto: #1E293B;
+            --gris: #64748B;
+            --borde: #CBD5E1;
         }
 
         * {
             box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
         }
 
         body {
-            margin: 0;
             min-height: 100vh;
+            background: linear-gradient(135deg, #1D2D44 0%, #00538C 100%);
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 24px;
-            background: var(--fondo);
-            font-family: Arial, Helvetica, sans-serif;
             color: var(--texto);
         }
 
-        .contenedor {
+        .login-card {
+            background: #FFFFFF;
             width: 100%;
             max-width: 430px;
+            border-radius: 12px;
+            padding: 38px 36px 32px;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.28);
+            border-top: 5px solid var(--vino);
         }
 
-        .encabezado {
+        .logo-box {
             text-align: center;
             margin-bottom: 24px;
         }
 
-        .marca {
-            color: var(--azul-corporativo);
-            font-size: 15px;
-            font-weight: bold;
-            letter-spacing: 1.5px;
-            margin-bottom: 12px;
+        .logo-box img {
+            max-width: 240px;
+            height: auto;
+            display: block;
+            margin: 0 auto 14px;
         }
 
-        .encabezado h1 {
-            margin: 0;
+        .logo-box h1 {
+            font-size: 18px;
             color: var(--azul-oscuro);
-            font-size: 25px;
-            line-height: 1.3;
+            font-weight: 700;
+            margin-bottom: 4px;
         }
 
-        .encabezado p {
-            margin: 8px 0 0;
-            color: var(--texto-secundario);
-            font-size: 14px;
+        .logo-box p {
+            font-size: 13px;
+            color: var(--gris);
         }
 
-        .tarjeta {
-            background: var(--blanco);
-            padding: 32px;
-            border-radius: 12px;
-            box-shadow: 0 5px 18px rgba(29, 45, 68, 0.10);
-            border-top: 4px solid var(--azul-corporativo);
-        }
-
-        .tarjeta h2 {
-            margin: 0 0 8px;
-            color: var(--azul-oscuro);
-            font-size: 21px;
-        }
-
-        .descripcion {
-            margin: 0 0 25px;
-            color: var(--texto-secundario);
-            font-size: 14px;
+        .alerta-error {
+            background: #FEE2E2;
+            color: #991B1B;
+            border: 1px solid #FECACA;
+            padding: 11px 14px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 18px;
         }
 
         .campo {
@@ -89,121 +85,101 @@
 
         .campo label {
             display: block;
-            margin-bottom: 7px;
+            font-size: 13px;
+            font-weight: 600;
             color: var(--azul-oscuro);
-            font-size: 14px;
-            font-weight: bold;
+            margin-bottom: 6px;
         }
 
         .campo input {
             width: 100%;
-            padding: 12px 13px;
-            border: 1px solid #CBD3DD;
-            border-radius: 6px;
-            font-size: 15px;
+            padding: 11px 13px;
+            border: 1px solid var(--borde);
+            border-radius: 7px;
+            font-size: 14px;
+            color: var(--texto);
             outline: none;
             transition: border-color 0.2s, box-shadow 0.2s;
         }
 
         .campo input:focus {
             border-color: var(--azul-corporativo);
-            box-shadow: 0 0 0 3px rgba(11, 74, 139, 0.12);
+            box-shadow: 0 0 0 3px rgba(0, 83, 140, 0.14);
         }
 
-        .boton {
+        .btn-ingresar {
             width: 100%;
-            margin-top: 6px;
-            padding: 13px;
+            padding: 12px;
             border: none;
-            border-radius: 6px;
-            background: var(--azul-corporativo);
-            color: var(--blanco);
-            font-size: 15px;
-            font-weight: bold;
+            border-radius: 7px;
+            background: var(--azul-oscuro);
+            color: #FFFFFF;
+            font-size: 14px;
+            font-weight: 700;
             cursor: pointer;
             transition: background 0.2s;
+            margin-top: 4px;
         }
 
-        .boton:hover {
-            background: var(--azul-oscuro);
+        .btn-ingresar:hover {
+            background: var(--azul-corporativo);
         }
 
         .pie {
-            margin-top: 20px;
             text-align: center;
-            color: var(--texto-secundario);
-            font-size: 12px;
-        }
-
-        .detalle-rojo {
-            width: 42px;
-            height: 4px;
-            margin: 0 auto 18px;
-            border-radius: 3px;
-            background: var(--rojo-vino);
-        }
-
-        @media (max-width: 480px) {
-            .tarjeta {
-                padding: 25px 20px;
-            }
-
-            .encabezado h1 {
-                font-size: 22px;
-            }
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid #E2E8F0;
+            font-size: 11.5px;
+            color: var(--gris);
         }
     </style>
 </head>
-
 <body>
-    <main class="contenedor">
-        <header class="encabezado">
-            <div class="marca">BOCCHERINI</div>
+    <main class="login-card">
+        <div class="logo-box">
+            <img src="{% static 'core/img/logo_boccherini.webp' %}" alt="Boccherini">
             <h1>Sistema de Aprobación de Facturas</h1>
-            <p>Gestión y seguimiento de facturas</p>
-        </header>
+            <p>Ingresa tus credenciales corporativas para continuar</p>
+        </div>
 
-        <section class="tarjeta">
-            <div class="detalle-rojo"></div>
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alerta-error">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
 
-            <h2>Iniciar sesión</h2>
-            <p class="descripcion">
-                Ingresa tus credenciales para continuar.
-            </p>
+        <form method="post" autocomplete="off">
+            {% csrf_token %}
 
-            <form method="post">
-                {% csrf_token %}
+            <div class="campo">
+                <label for="id_username">Usuario</label>
+                <input
+                    type="text"
+                    id="id_username"
+                    name="username"
+                    placeholder="Ingresa tu usuario"
+                    required
+                    autofocus
+                >
+            </div>
 
-                <div class="campo">
-                    <label for="username">Usuario</label>
-                    <input
-                        type="text"
-                        id="username"
-                        name="username"
-                        placeholder="Ingresa tu usuario"
-                        autocomplete="username"
-                        required
-                    >
-                </div>
+            <div class="campo">
+                <label for="id_password">Contraseña</label>
+                <input
+                    type="password"
+                    id="id_password"
+                    name="password"
+                    placeholder="Ingresa tu contraseña"
+                    required
+                >
+            </div>
 
-                <div class="campo">
-                    <label for="password">Contraseña</label>
-                    <input
-                        type="password"
-                        id="password"
-                        name="password"
-                        placeholder="Ingresa tu contraseña"
-                        autocomplete="current-password"
-                        required
-                    >
-                </div>
-
-                <button class="boton" type="submit">Ingresar</button>
-            </form>
-        </section>
+            <button type="submit" class="btn-ingresar">Iniciar sesión</button>
+        </form>
 
         <footer class="pie">
-            Sistema interno · Boccherini
+            Boccherini · Control Interno de Facturas · Uso exclusivo corporativo
         </footer>
     </main>
 </body>

@@ -1,49 +1,129 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Notificaciones | Sistema de Aprobación de Facturas</title>
+    <title>Notificaciones | Boccherini S.A.S.</title>
 
     <style>
+        :root {
+            --nav-azul: #0F1F38;
+            --azul: #1D2D44;
+            --azul-corp: #00538C;
+            --vino: #8F1D2C;
+            --vino-hover: #711522;
+            --fondo: #F3F5F8;
+            --texto: #26364A;
+            --gris: #64748B;
+            --borde: #E1E6ED;
+        }
+
         * {
             box-sizing: border-box;
         }
 
         body {
             margin: 0;
-            font-family: Arial, sans-serif;
-            background: #F3F5F8;
-            color: #26364A;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: var(--fondo);
+            color: var(--texto);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
         }
 
-        header {
-            background: white;
-            padding: 18px 28px;
-            border-bottom: 1px solid #E1E6ED;
+        header.topbar {
+            background: var(--nav-azul);
+            color: #FFFFFF;
+            padding: 14px 32px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 15px;
+            gap: 16px;
+            flex-wrap: wrap;
         }
 
-        h1 {
-            margin: 0;
-            color: #1D2D44;
-            font-size: 21px;
+        .marca {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo-pill {
+            background: #FFFFFF;
+            padding: 6px 14px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+        }
+
+        .marca-logo {
+            height: 30px;
+            width: auto;
+            display: block;
+        }
+
+        .marca-texto {
+            font-size: 16px;
+            font-weight: 700;
+            color: #FFFFFF;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+        }
+
+        .nav-acciones {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .usuario-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #E2E8F0;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .btn-header {
+            display: inline-block;
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #FFFFFF;
+            background: var(--vino);
+            border: 1px solid var(--vino);
+            transition: background 0.2s;
+        }
+
+        .btn-header:hover {
+            background: var(--vino-hover);
         }
 
         main {
+            flex: 1;
+            width: 100%;
             max-width: 1100px;
             margin: 30px auto;
             padding: 0 20px;
         }
 
         .panel {
-            background: white;
-            padding: 25px;
-            border-radius: 10px;
-            box-shadow: 0 3px 12px rgba(29, 45, 68, 0.08);
+            background: #FFFFFF;
+            padding: 26px 28px;
+            border-radius: 12px;
+            border: 1px solid var(--borde);
+            box-shadow: 0 3px 12px rgba(29, 45, 68, 0.06);
         }
 
         .encabezado {
@@ -52,55 +132,79 @@
             align-items: center;
             flex-wrap: wrap;
             gap: 15px;
-            margin-bottom: 25px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--borde);
+            margin-bottom: 22px;
+        }
+
+        .encabezado h2 {
+            margin: 0 0 5px;
+            color: var(--azul);
+            font-size: 21px;
+        }
+
+        .encabezado p {
+            margin: 0;
+            color: var(--gris);
+            font-size: 13.5px;
         }
 
         .contador {
             background: #FCEBED;
-            color: #8F1D2C;
-            padding: 9px 14px;
-            border-radius: 20px;
+            color: var(--vino);
+            padding: 8px 14px;
+            border-radius: 999px;
             font-size: 13px;
-            font-weight: bold;
+            font-weight: 700;
+            border: 1px solid #F5C2C7;
         }
 
         .filtros {
             display: flex;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 8px;
             margin-bottom: 22px;
         }
 
         .filtro {
-            padding: 9px 15px;
+            padding: 8px 15px;
             border: 1px solid #D8DEE7;
-            border-radius: 6px;
+            border-radius: 7px;
             text-decoration: none;
-            color: #526176;
+            color: #475569;
             font-size: 13px;
+            font-weight: 600;
+            background: #FFFFFF;
+            transition: all 0.15s;
+        }
+
+        .filtro:hover {
+            border-color: var(--azul);
+            color: var(--azul);
         }
 
         .filtro.activo {
-            background: #8F1D2C;
-            color: white;
-            border-color: #8F1D2C;
+            background: var(--azul);
+            color: #FFFFFF;
+            border-color: var(--azul);
         }
 
         .notificacion {
-            border: 1px solid #E1E6ED;
-            border-left: 4px solid #8F1D2C;
-            border-radius: 7px;
-            padding: 18px;
+            border: 1px solid var(--borde);
+            border-left: 4px solid var(--vino);
+            border-radius: 8px;
+            padding: 18px 20px;
             margin-bottom: 13px;
             display: flex;
             justify-content: space-between;
             gap: 20px;
             align-items: center;
+            background: #FFFFFF;
         }
 
         .notificacion.leida {
-            border-left-color: #AAB4C1;
-            background: #FAFBFC;
+            border-left-color: #94A3B8;
+            background: #F8FAFC;
         }
 
         .contenido {
@@ -108,77 +212,118 @@
         }
 
         .contenido h3 {
-            margin: 0 0 8px;
-            color: #1D2D44;
+            margin: 0 0 7px;
+            color: var(--azul);
             font-size: 15px;
         }
 
         .contenido p {
-            margin: 0 0 9px;
-            color: #526176;
-            font-size: 14px;
+            margin: 0 0 10px;
+            color: #475569;
+            font-size: 13.5px;
             line-height: 1.5;
         }
 
+        .meta-notif {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
         .fecha {
-            color: #8995A5;
+            color: #64748B;
             font-size: 12px;
         }
 
         .estado {
             display: inline-block;
             font-size: 11px;
-            padding: 5px 9px;
-            border-radius: 12px;
-            margin-top: 9px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
             background: #FCEBED;
-            color: #8F1D2C;
+            color: var(--vino);
         }
 
         .estado.leida {
-            background: #EDF0F4;
-            color: #65758B;
+            background: #E2E8F0;
+            color: #475569;
         }
 
         .boton {
-            background: #8F1D2C;
-            color: white;
+            background: var(--vino);
+            color: #FFFFFF;
             border: none;
-            border-radius: 6px;
-            padding: 9px 13px;
+            border-radius: 7px;
+            padding: 9px 14px;
             cursor: pointer;
-            font-size: 12px;
+            font-size: 12.5px;
+            font-weight: 600;
             text-decoration: none;
             white-space: nowrap;
+            display: inline-block;
+            transition: background 0.2s;
+        }
+
+        .boton:hover {
+            background: var(--vino-hover);
         }
 
         .boton-secundario {
-            background: #526176;
+            background: #EDF0F5;
+            color: var(--azul);
+            border: 1px solid #D5DCE6;
+        }
+
+        .boton-secundario:hover {
+            background: #E2E8F0;
         }
 
         .vacio {
             text-align: center;
             padding: 45px 15px;
-            color: #8995A5;
+            color: var(--gris);
+        }
+
+        .vacio h3 {
+            margin: 0 0 6px;
+            color: var(--azul);
+            font-size: 16px;
+        }
+
+        .vacio p {
+            margin: 0;
+            font-size: 13.5px;
         }
 
         .mensajes {
-            margin-bottom: 15px;
+            margin-bottom: 16px;
         }
 
         .mensaje {
-            background: #EDF7F0;
-            color: #28633B;
-            border: 1px solid #CDE8D3;
-            padding: 12px;
-            border-radius: 6px;
+            background: #DCFCE7;
+            color: #166534;
+            border: 1px solid #BBF7D0;
+            padding: 12px 14px;
+            border-radius: 7px;
             margin-bottom: 8px;
-            font-size: 13px;
+            font-size: 13.5px;
+            font-weight: 500;
+        }
+
+        footer.pie-corporativo {
+            background: var(--nav-azul);
+            color: #CBD5E1;
+            text-align: center;
+            padding: 15px 20px;
+            font-size: 12px;
+            margin-top: auto;
         }
 
         @media (max-width: 650px) {
-            header {
-                padding: 15px;
+            header.topbar {
+                padding: 14px 16px;
             }
 
             main {
@@ -187,7 +332,7 @@
             }
 
             .panel {
-                padding: 17px;
+                padding: 18px;
             }
 
             .notificacion {
@@ -200,11 +345,26 @@
 
 <body>
 
-<header>
-    <h1>Sistema de Aprobación de Facturas</h1>
-    <a class="boton boton-secundario" href="{% url 'dashboard' %}">
-        Volver al panel
-    </a>
+<header class="topbar">
+    <div class="marca">
+        <div class="logo-pill">
+            <img src="{% static 'core/img/logo_boccherini.webp' %}" alt="Boccherini" class="marca-logo">
+        </div>
+        <span class="marca-texto">Aprobación de Facturas</span>
+    </div>
+
+    <div class="nav-acciones">
+        <div class="usuario-pill" title="Usuario activo">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z"/>
+            </svg>
+            <span>{{ request.user.get_full_name|default:request.user.username }}</span>
+        </div>
+
+        <a class="btn-header" href="{% url 'dashboard' %}">
+            Volver al panel
+        </a>
+    </div>
 </header>
 
 <main>
@@ -255,28 +415,27 @@
 
                     <p>{{ notificacion.mensaje }}</p>
 
-                    <span class="fecha">
-                        {{ notificacion.fecha_creacion|date:"d/m/Y H:i" }}
-                    </span>
+                    <div class="meta-notif">
+                        <span class="fecha">
+                            {{ notificacion.fecha_creacion|date:"d/m/Y H:i" }}
+                        </span>
 
-                    <br>
-
-                    <span class="estado {% if notificacion.leida %}leida{% endif %}">
-                        {% if notificacion.leida %}
-                            Leída
-                        {% else %}
-                            Pendiente de lectura
-                        {% endif %}
-                    </span>
+                        <span class="estado {% if notificacion.leida %}leida{% endif %}">
+                            {% if notificacion.leida %}
+                                Leída
+                            {% else %}
+                                Pendiente de lectura
+                            {% endif %}
+                        </span>
+                    </div>
                 </div>
 
                 <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                
                     <a class="boton"
                        href="{% url 'abrir_notificacion' notificacion.id %}">
                         Abrir notificación
                     </a>
-                
+
                     {% if not notificacion.leida %}
                         <form method="post"
                               action="{% url 'marcar_notificacion_leida' notificacion.id %}">
@@ -286,7 +445,6 @@
                             </button>
                         </form>
                     {% endif %}
-                
                 </div>
 
             </article>
@@ -302,6 +460,10 @@
 
     </section>
 </main>
+
+<footer class="pie-corporativo">
+    © 2026 Boccherini S.A.S. | Módulo de Aprobación de Facturas — Válido únicamente para uso interno de la empresa
+</footer>
 
 </body>
 </html>

@@ -1,288 +1,713 @@
-{# La plantilla utiliza los datos enviados por la vista detalle_factura #}
+{% load static %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Detalle de factura | Boccherini</title>
-<style>
-    :root {
-        --vino: #8F1D2C;
-        --vino-oscuro: #701522;
-        --azul: #1D2D44;
-        --fondo: #F3F5F8;
-        --blanco: #FFFFFF;
-        --texto: #263445;
-        --gris: #697586;
-        --borde: #E1E6ED;
-        --verde: #16804A;
-        --rojo: #B42318;
-        --naranja: #B76E00;
-        --sombra: 0 5px 18px rgba(29,45,68,.07);
-    }
-
-    * {
-        box-sizing: border-box;
-    }
-
-    body {
-        margin: 0;
-        background: var(--fondo);
-        color: var(--texto);
-        font-family: "Segoe UI", Arial, sans-serif;
-    }
-
-    .encabezado {
-        background: var(--azul);
-        color: white;
-        padding: 22px 5%;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 20px;
-        flex-wrap: wrap;
-    }
-
-    .marca {
-        font-size: 21px;
-        font-weight: 800;
-        letter-spacing: .5px;
-    }
-
-    .marca span {
-        color: #E6AAB2;
-    }
-
-    .submarca {
-        font-size: 12px;
-        color: #D6DDE7;
-        margin-top: 4px;
-    }
-
-    .contenedor {
-        width: min(1250px, 92%);
-        margin: 30px auto;
-    }
-
-    .superior {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 15px;
-        flex-wrap: wrap;
-        margin-bottom: 22px;
-    }
-
-    h1 {
-        font-size: 25px;
-        margin: 0;
-        color: var(--azul);
-    }
-
-    .subtitulo {
-        color: var(--gris);
-        margin-top: 6px;
-        font-size: 14px;
-    }
-
-    .boton {
-        display: inline-block;
-        text-decoration: none;
-        border: 0;
-        border-radius: 7px;
-        padding: 11px 16px;
-        font-weight: 650;
-        font-size: 13px;
-        cursor: pointer;
-        background: var(--vino);
-        color: white;
-    }
-
-    .boton:hover {
-        background: var(--vino-oscuro);
-    }
-
-    .tarjeta {
-        background: var(--blanco);
-        border: 1px solid var(--borde);
-        border-radius: 11px;
-        padding: 22px;
-        margin-bottom: 20px;
-        box-shadow: var(--sombra);
-    }
-
-    .titulo-seccion {
-        font-size: 17px;
-        font-weight: 750;
-        color: var(--azul);
-        padding-bottom: 14px;
-        border-bottom: 1px solid var(--borde);
-        margin: 0 0 18px;
-    }
-
-    .datos {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-        gap: 20px;
-    }
-
-    .dato small {
-        display: block;
-        color: var(--gris);
-        font-size: 12px;
-        margin-bottom: 7px;
-    }
-
-    .dato strong {
-        font-size: 14px;
-        overflow-wrap: anywhere;
-    }
-
-    .estado {
-        display: inline-block;
-        padding: 6px 11px;
-        border-radius: 20px;
-        background: #E8EDF3;
-        color: var(--azul);
-        font-size: 12px;
-        font-weight: 750;
-    }
-
-    .estado-aprobada {
-        background: #E3F5EA;
-        color: var(--verde);
-    }
-
-    .estado-rechazada,
-    .estado-eliminada {
-        background: #FCE9E7;
-        color: var(--rojo);
-    }
-
-    .estado-vencida {
-        background: #FFF2D8;
-        color: var(--naranja);
-    }
-
-    .tabla-contenedor {
-        overflow-x: auto;
-    }
-
-    table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 13px;
-        min-width: 650px;
-    }
-
-    th {
-        text-align: left;
-        color: var(--azul);
-        background: #F5F7FA;
-        padding: 13px;
-        font-weight: 750;
-    }
-
-    td {
-        padding: 13px;
-        border-bottom: 1px solid var(--borde);
-        vertical-align: top;
-    }
-
-    .archivo {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        padding: 13px 0;
-        border-bottom: 1px solid var(--borde);
-        flex-wrap: wrap;
-    }
-
-    .archivo:last-child {
-        border-bottom: 0;
-    }
-
-    .archivo a {
-        color: var(--vino);
-        font-weight: 700;
-        text-decoration: none;
-    }
-
-    .archivo a:hover {
-        text-decoration: underline;
-    }
-
-    .comentario {
-        white-space: pre-wrap;
-        overflow-wrap: anywhere;
-        max-width: 350px;
-    }
-
-    .vacio {
-        padding: 22px;
-        text-align: center;
-        color: var(--gris);
-        background: #F8F9FB;
-        border-radius: 8px;
-        font-size: 13px;
-    }
-
-    .mensaje {
-        padding: 12px 15px;
-        border-radius: 8px;
-        background: #E8EDF3;
-        margin-bottom: 15px;
-        font-size: 13px;
-    }
-
-    .pie {
-        text-align: center;
-        color: var(--gris);
-        font-size: 12px;
-        padding: 20px;
-    }
-
-    @media (max-width: 600px) {
-        .contenedor {
-            width: 94%;
-            margin: 18px auto;
+    <title>Detalle de factura | Boccherini S.A.S.</title>
+    <style>
+        :root {
+            --nav-azul: #0F1F38;
+            --vino: #8F1D2C;
+            --vino-oscuro: #701522;
+            --azul: #1D2D44;
+            --azul-corp: #00538C;
+            --fondo: #F3F5F8;
+            --blanco: #FFFFFF;
+            --texto: #263445;
+            --gris: #697586;
+            --borde: #E1E6ED;
+            --verde: #15803D;
+            --rojo: #B42318;
+            --naranja: #B76E00;
+            --sombra: 0 5px 18px rgba(29,45,68,.07);
         }
 
-        .tarjeta {
-            padding: 16px;
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--fondo);
+            color: var(--texto);
+            font-family: "Segoe UI", Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .encabezado {
+            background: var(--nav-azul);
+            color: #FFFFFF;
+            padding: 14px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .marca-grupo {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo-pill {
+            background: #FFFFFF;
+            padding: 6px 14px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+        }
+
+        .marca-logo {
+            height: 30px;
+            width: auto;
+            display: block;
+        }
+
+        .marca {
+            font-size: 16px;
+            font-weight: 700;
+            color: #FFFFFF;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+        }
+
+        .nav-acciones {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .usuario-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #E2E8F0;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .btn-header {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #FFFFFF;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: background 0.2s;
+        }
+
+        .btn-header:hover {
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .contenedor {
+            flex: 1;
+            width: min(1250px, 92%);
+            margin: 30px auto;
+        }
+
+        .superior {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
         }
 
         h1 {
-            font-size: 21px;
+            font-size: 25px;
+            margin: 0;
+            color: var(--azul);
         }
-    }
-</style>
+
+        .subtitulo {
+            color: var(--gris);
+            margin-top: 6px;
+            font-size: 14px;
+        }
+
+        .boton {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            text-decoration: none;
+            border: 0;
+            border-radius: 7px;
+            padding: 10px 16px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            background: var(--vino);
+            color: white;
+            transition: background 0.2s, transform 0.12s;
+        }
+
+        .boton:hover {
+            background: var(--vino-oscuro);
+        }
+
+        .boton-azul {
+            background: var(--azul);
+            color: white;
+        }
+
+        .boton-azul:hover {
+            background: var(--azul-corp);
+        }
+
+        .boton-verde {
+            background: var(--verde);
+            color: white;
+        }
+
+        .boton-verde:hover {
+            background: #166534;
+        }
+
+        .boton-claro {
+            background: #EDF0F5;
+            color: var(--azul);
+            border: 1px solid #D5DCE6;
+        }
+
+        .boton-claro:hover {
+            background: #E2E8F0;
+        }
+
+        .boton-gris-oscuro {
+            background: #334155;
+            color: #FFFFFF;
+        }
+
+        .boton-gris-oscuro:hover {
+            background: #1E293B;
+        }
+
+        .tarjeta {
+            background: var(--blanco);
+            border: 1px solid var(--borde);
+            border-radius: 11px;
+            padding: 22px;
+            margin-bottom: 20px;
+            box-shadow: var(--sombra);
+        }
+
+        .tarjeta-decision {
+            border-top: 4px solid var(--vino);
+        }
+
+        .tarjeta-rechazo-gestion {
+            border-top: 4px solid var(--naranja);
+        }
+
+        .titulo-seccion {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--azul);
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--borde);
+            margin: 0 0 18px;
+        }
+
+        .datos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 20px;
+        }
+
+        .dato small {
+            display: block;
+            color: var(--gris);
+            font-size: 12px;
+            margin-bottom: 7px;
+        }
+
+        .dato strong {
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .sigla-badge {
+            display: inline-block;
+            background: #E8EEF5;
+            color: var(--azul);
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-right: 4px;
+        }
+
+        .estado {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            background: #E8EDF3;
+            color: var(--azul);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .estado-aprobada { background: #E3F5EA; color: var(--verde); }
+        .estado-rechazada, .estado-eliminada { background: #FCE9E7; color: var(--rojo); }
+        .estado-finalizada { background: #E2E8F0; color: #334155; }
+        .estado-vencida { background: #FFF2D8; color: var(--naranja); }
+
+        .tabla-contenedor {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            min-width: 650px;
+        }
+
+        th {
+            text-align: left;
+            color: var(--azul);
+            background: #F5F7FA;
+            padding: 13px;
+            font-weight: 700;
+        }
+
+        td {
+            padding: 13px;
+            border-bottom: 1px solid var(--borde);
+            vertical-align: top;
+        }
+
+        .archivo {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 16px;
+            background: #F8FAFC;
+            border: 1px solid var(--borde);
+            border-radius: 9px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .archivo:last-child {
+            margin-bottom: 0;
+        }
+
+        .archivo-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .archivo-icono {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            background: #E8EEF5;
+            color: var(--azul);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .archivo-botones {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .decision-aviso {
+            font-size: 13.5px;
+            color: #475569;
+            background: #F8FAFC;
+            border: 1px solid var(--borde);
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin-bottom: 16px;
+        }
+
+        .decision-botones-iniciales {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .panel-comentario {
+            display: none;
+            margin-top: 18px;
+            padding: 18px;
+            border-radius: 9px;
+            background: #F8FAFC;
+            border: 1px solid #CBD5E1;
+        }
+
+        .panel-comentario.activo {
+            display: block;
+        }
+
+        .badge-accion-sel {
+            display: inline-block;
+            padding: 5px 11px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .badge-sel-aprobada { background: #DCFCE7; color: #166534; }
+        .badge-sel-rechazada { background: #FEE2E2; color: #991B1B; }
+        .badge-sel-finalizada { background: #E2E8F0; color: #1E293B; }
+
+        .panel-comentario label {
+            display: block;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--azul);
+            margin-bottom: 8px;
+        }
+
+        .panel-comentario textarea {
+            width: 100%;
+            min-height: 105px;
+            padding: 11px 13px;
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            resize: vertical;
+            background: #FFFFFF;
+        }
+
+        .panel-comentario textarea:focus {
+            outline: none;
+            border-color: var(--azul-corp);
+            box-shadow: 0 0 0 3px rgba(0, 83, 140, 0.12);
+        }
+
+        .panel-comentario-acciones {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+            flex-wrap: wrap;
+        }
+
+        .comentario {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            max-width: 550px;
+            background: #F8FAFC;
+            padding: 10px 12px;
+            border-radius: 7px;
+            border: 1px solid var(--borde);
+            font-size: 13.5px;
+        }
+
+        .vacio {
+            padding: 22px;
+            text-align: center;
+            color: var(--gris);
+            background: #F8F9FB;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        .mensaje {
+            padding: 12px 15px;
+            border-radius: 8px;
+            background: #DCFCE7;
+            color: #166534;
+            border: 1px solid #BBF7D0;
+            margin-bottom: 15px;
+            font-size: 13.5px;
+            font-weight: 500;
+        }
+
+        .mensaje-error {
+            background: #FCE8E8;
+            color: #8F1D2C;
+            border: 1px solid #F5C2C7;
+        }
+
+        footer.pie-corporativo {
+            background: var(--nav-azul);
+            color: #CBD5E1;
+            text-align: center;
+            padding: 15px 20px;
+            font-size: 12px;
+            margin-top: auto;
+        }
+
+        .visor-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.72);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .visor-backdrop.abierto {
+            display: flex;
+        }
+
+        .visor-modal {
+            background: #FFFFFF;
+            width: 90vw;
+            max-width: 1120px;
+            height: 86vh;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+            transition: all 0.2s ease;
+        }
+
+        .visor-modal.pantalla-completa {
+            width: 100vw;
+            max-width: 100vw;
+            height: 100vh;
+            border-radius: 0;
+        }
+
+        .visor-backdrop.pantalla-completa {
+            padding: 0;
+        }
+
+        .visor-barra {
+            background: var(--nav-azul);
+            color: #FFFFFF;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .visor-titulo {
+            font-size: 14px;
+            font-weight: 700;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 480px;
+        }
+
+        .visor-controles {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .visor-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 12px;
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.25);
+            background: rgba(255,255,255,0.12);
+            color: #FFFFFF;
+            font-size: 12.5px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .visor-btn:hover { background: rgba(255,255,255,0.22); }
+        .visor-btn-cerrar { background: var(--vino); border-color: var(--vino); }
+        .visor-btn-cerrar:hover { background: var(--vino-oscuro); }
+
+        .visor-cuerpo {
+            flex: 1;
+            background: #334155;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: auto;
+        }
+
+        .visor-cuerpo iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            background: #FFFFFF;
+        }
+
+        .visor-cuerpo img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            background: #FFFFFF;
+        }
+
+        .visor-no-soportado {
+            background: #FFFFFF;
+            padding: 32px;
+            border-radius: 10px;
+            text-align: center;
+            max-width: 440px;
+            margin: 20px;
+        }
+
+        .visor-no-soportado h3 {
+            margin: 0 0 10px;
+            color: var(--azul);
+            font-size: 17px;
+        }
+
+        .visor-no-soportado p {
+            margin: 0 0 18px;
+            color: var(--gris);
+            font-size: 13.5px;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 720px) {
+            .contenedor {
+                width: 94%;
+                margin: 18px auto;
+            }
+            .tarjeta {
+                padding: 16px;
+            }
+            h1 {
+                font-size: 21px;
+            }
+        }
+    </style>
 </head>
 <body>
 <header class="encabezado">
-    <div>
-        <div class="marca">BOCCHERINI <span>|</span></div>
-        <div class="submarca">Sistema de aprobación y seguimiento de facturas</div>
+    <div class="marca-grupo">
+        <div class="logo-pill">
+            <img src="{% static 'core/img/logo_boccherini.webp' %}" alt="Boccherini" class="marca-logo">
+        </div>
+        <div class="marca">Aprobación de Facturas</div>
     </div>
-<a href="{% url 'notificaciones' %}" class="boton">
-    Volver a notificaciones
-</a>
+
+    <div class="nav-acciones">
+        <div class="usuario-pill" title="Usuario activo">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z"/>
+            </svg>
+            <span>{{ request.user.get_full_name|default:request.user.username }}</span>
+        </div>
+
+        {% if request.user.perfil == "APROBADOR" %}
+            <a href="{% url 'bandeja_aprobador' %}" class="btn-header">
+                Mi bandeja
+            </a>
+        {% else %}
+            <a href="{% url 'listado_facturas' %}" class="btn-header">
+                Listado de facturas
+            </a>
+        {% endif %}
+        <a href="{% url 'dashboard' %}" class="btn-header">
+            Panel principal
+        </a>
+    </div>
 </header>
+
 <main class="contenedor">
 <div class="superior">
     <div>
         <h1>Detalle de factura</h1>
         <div class="subtitulo">
-            Consulta de información, documentos y trazabilidad.
+            Consulta de información, documentos y estado del proceso.
         </div>
     </div>
 </div>
 
 {% if messages %}
     {% for message in messages %}
-        <div class="mensaje">{{ message }}</div>
+        <div class="mensaje {% if message.tags == 'error' %}mensaje-error{% endif %}">
+            {{ message }}
+        </div>
     {% endfor %}
+{% endif %}
+
+{% if puede_reenviar or puede_finalizar %}
+<section class="tarjeta tarjeta-rechazo-gestion" id="seccion-gestion-rechazo">
+    <h2 class="titulo-seccion">Gestión de factura devuelta por rechazo</h2>
+
+    <div class="decision-aviso">
+        Esta factura fue rechazada y devuelta para su gestión. Puedes <strong>corregir y reenviar</strong> la factura para un nuevo intento de aprobación (conservando todo el historial previo), o <strong>finalizarla</strong> definitivamente si no continuará en trámite.
+    </div>
+
+    <div class="decision-botones-iniciales">
+        {% if puede_reenviar %}
+            <a href="{% url 'reenviar_factura' factura.pk %}" class="boton boton-azul">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2z"/>
+                    <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466"/>
+                </svg>
+                Corregir y reenviar factura
+            </a>
+        {% endif %}
+
+        {% if puede_finalizar %}
+            <button type="button" class="boton boton-gris-oscuro" onclick="abrirPanelFinalizar()">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                    <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+                    <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708"/>
+                </svg>
+                Finalizar factura
+            </button>
+        {% endif %}
+    </div>
+
+    {% if puede_finalizar %}
+        <form method="post" action="{% url 'finalizar_factura' factura.pk %}" id="form-finalizar">
+            {% csrf_token %}
+            <div class="panel-comentario" id="panel-finalizar">
+                <span class="badge-accion-sel badge-sel-finalizada">
+                    Acción seleccionada: Finalizar y cerrar factura definitivamente
+                </span>
+
+                <label for="id_motivo_finalizacion">Motivo de finalización de la factura *</label>
+                <textarea
+                    id="id_motivo_finalizacion"
+                    name="motivo_finalizacion"
+                    required
+                    placeholder="Indica el motivo por el cual la factura se cierra definitivamente y no se volverá a enviar a aprobación..."
+                ></textarea>
+
+                <div class="panel-comentario-acciones">
+                    <button type="submit" class="boton boton-gris-oscuro">
+                        Confirmar finalización
+                    </button>
+                    <button type="button" class="boton boton-claro" onclick="cerrarPanelFinalizar()">
+                        Cancelar
+                    </button>
+                </div>
+            </div>
+        </form>
+    {% endif %}
+</section>
 {% endif %}
 
 <section class="tarjeta">
@@ -300,8 +725,19 @@
         </div>
 
         <div class="dato">
+            <small>Área destino</small>
+            <strong>
+                {% if factura.area %}
+                    <span class="sigla-badge">{{ factura.area.sigla }}</span> {{ factura.area.nombre }}
+                {% else %}
+                    Sin área asignada
+                {% endif %}
+            </strong>
+        </div>
+
+        <div class="dato">
             <small>Valor</small>
-            <strong>${{ factura.valor|floatformat:2 }}</strong>
+            <strong>$ {{ factura.valor|floatformat:2 }}</strong>
         </div>
 
         <div class="dato">
@@ -325,7 +761,13 @@
 
         <div class="dato">
             <small>Cargada por</small>
-            <strong>{{ factura.cargada_por.get_full_name|default:factura.cargada_por.username }}</strong>
+            <strong>
+                {% if factura.cargada_por %}
+                    {{ factura.cargada_por.get_full_name|default:factura.cargada_por.username }}
+                {% else %}
+                    No registrado
+                {% endif %}
+            </strong>
         </div>
 
         <div class="dato">
@@ -340,10 +782,15 @@
     </div>
 
     {% if factura.eliminada_logicamente %}
-        <div class="mensaje" style="margin-top:20px;">
+        <div class="mensaje mensaje-error" style="margin-top:20px;">
             <strong>Factura eliminada lógicamente.</strong><br>
             Motivo: {{ factura.motivo_eliminacion|default:"No especificado" }}<br>
-            Responsable: {{ factura.eliminada_por.get_full_name|default:factura.eliminada_por.username|default:"No registrado" }}<br>
+            Responsable:
+            {% if factura.eliminada_por %}
+                {{ factura.eliminada_por.get_full_name|default:factura.eliminada_por.username }}
+            {% else %}
+                No registrado
+            {% endif %}<br>
             Fecha: {{ factura.fecha_eliminacion|date:"d/m/Y H:i"|default:"No registrada" }}
         </div>
     {% endif %}
@@ -354,16 +801,50 @@
 
     {% for documento in factura.documentos.all %}
         <div class="archivo">
-            <div>
-                <strong>{{ documento.nombre_original|default:"Documento sin nombre" }}</strong><br>
-                <small style="color:#697586;">
-                    Cargado: {{ documento.fecha_carga|date:"d/m/Y H:i" }}
-                </small>
+            <div class="archivo-info">
+                <div class="archivo-icono" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M14 4.5V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h5.5zm-3 0A1.5 1.5 0 0 1 9.5 3V1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4.5z"/>
+                    </svg>
+                </div>
+                <div>
+                    <strong>{{ documento.nombre_original|default:"Documento sin nombre" }}</strong><br>
+                    <small style="color:#697586;">
+                        Cargado: {{ documento.fecha_carga|date:"d/m/Y H:i" }}
+                        {% if documento.solicitud %}
+                            · Intento #{{ documento.solicitud.numero_intento }}
+                        {% endif %}
+                    </small>
+                </div>
             </div>
 
-            <a href="{{ documento.archivo.url }}" target="_blank" rel="noopener noreferrer">
-                Abrir documento
-            </a>
+            <div class="archivo-botones">
+                <button
+                    type="button"
+                    class="boton boton-azul"
+                    data-url="{% url 'ver_documento_factura' documento.pk %}"
+                    data-descarga="{% url 'ver_documento_factura' documento.pk %}?descargar=1"
+                    data-nombre="{{ documento.nombre_original|default:'Documento' }}"
+                    onclick="abrirVistaPrevia(this)"
+                >
+                    <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                        <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8M1.173 8a13 13 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5s3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5s-3.879-1.168-5.168-2.457A13 13 0 0 1 1.172 8z"/>
+                        <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0"/>
+                    </svg>
+                    Vista previa
+                </button>
+
+                <a
+                    href="{% url 'ver_documento_factura' documento.pk %}?descargar=1"
+                    class="boton boton-claro"
+                >
+                    <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                        <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/>
+                        <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708z"/>
+                    </svg>
+                    Descargar
+                </a>
+            </div>
         </div>
     {% empty %}
         <div class="vacio">
@@ -371,6 +852,58 @@
         </div>
     {% endfor %}
 </section>
+
+{% if solicitud_pendiente %}
+<section class="tarjeta tarjeta-decision" id="seccion-decision">
+    <h2 class="titulo-seccion">Decisión de aprobación</h2>
+
+    <div class="decision-aviso">
+        Revisa el documento adjunto antes de registrar tu decisión. Si rechazas la factura, se devolverá a Compras con el mismo documento original sin necesidad de cargar archivos adicionales.
+    </div>
+
+    <div class="decision-botones-iniciales" id="botones-iniciales">
+        <button type="button" class="boton boton-verde" onclick="seleccionarDecision('APROBADA')">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0"/>
+            </svg>
+            Aprobar factura
+        </button>
+
+        <button type="button" class="boton" onclick="seleccionarDecision('RECHAZADA')">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/>
+            </svg>
+            Rechazar factura
+        </button>
+    </div>
+
+    <form method="post" id="form-decision">
+        {% csrf_token %}
+        <input type="hidden" name="decision" id="input-decision" value="">
+
+        <div class="panel-comentario" id="panel-comentario">
+            <span class="badge-accion-sel" id="badge-accion-sel"></span>
+
+            <label for="id_comentario" id="label-comentario">Comentarios</label>
+            <textarea
+                id="id_comentario"
+                name="comentario"
+                required
+                placeholder="Escribe el motivo detallado de tu decisión..."
+            ></textarea>
+
+            <div class="panel-comentario-acciones">
+                <button type="submit" class="boton" id="btn-confirmar-decision">
+                    Confirmar decisión
+                </button>
+                <button type="button" class="boton boton-claro" onclick="cancelarDecision()">
+                    Cancelar
+                </button>
+            </div>
+        </div>
+    </form>
+</section>
+{% endif %}
 
 <section class="tarjeta">
     <h2 class="titulo-seccion">Historial de aprobación</h2>
@@ -380,7 +913,7 @@
             <div class="datos">
                 <div class="dato">
                     <small>Número de intento</small>
-                    <strong>{{ solicitud.numero_intento }}</strong>
+                    <strong>Intento #{{ solicitud.numero_intento }}</strong>
                 </div>
 
                 <div class="dato">
@@ -412,16 +945,26 @@
                 <div class="dato">
                     <small>Decidido por</small>
                     <strong>
-                        {{ solicitud.decidido_por.get_full_name|default:solicitud.decidido_por.username|default:"Pendiente" }}
+                        {% if solicitud.decidido_por %}
+                            {{ solicitud.decidido_por.get_full_name|default:solicitud.decidido_por.username }}
+                        {% else %}
+                            Pendiente
+                        {% endif %}
                     </strong>
                 </div>
             </div>
 
             <div style="margin-top:18px;">
-                <small style="color:#697586;">Comentario de la decisión</small>
-                <div class="comentario" style="margin-top:7px;">
-                    {{ solicitud.comentario|default:"Sin comentarios registrados." }}
-                </div>
+                <small style="color:#697586;">
+                    {% if solicitud.estado == "RECHAZADA" %}
+                        Comentarios del motivo del rechazo
+                    {% elif solicitud.estado == "APROBADA" %}
+                        Comentarios del motivo de aprobado
+                    {% else %}
+                        Comentario de la decisión
+                    {% endif %}
+                </small>
+                <div class="comentario" style="margin-top:7px;">{{ solicitud.comentario|default:"Sin comentarios registrados." }}</div>
             </div>
 
             <div style="margin-top:18px;">
@@ -447,6 +990,7 @@
     {% endfor %}
 </section>
 
+{% if puede_ver_auditoria %}
 <section class="tarjeta">
     <h2 class="titulo-seccion">Trazabilidad y auditoría</h2>
 
@@ -464,10 +1008,14 @@
             <tbody>
                 {% for registro in auditoria %}
                     <tr>
-                        <td>{{ registro.fecha|date:"d/m/Y H:i:s" }}</td>
+                        <td>{{ registro.fecha_evento|date:"d/m/Y H:i:s" }}</td>
                         <td>{{ registro.get_accion_display }}</td>
                         <td>
-                            {{ registro.usuario.get_full_name|default:registro.usuario.username|default:"Sistema" }}
+                            {% if registro.usuario %}
+                                {{ registro.usuario.get_full_name|default:registro.usuario.username }}
+                            {% else %}
+                                Sistema
+                            {% endif %}
                         </td>
                         <td>{{ registro.descripcion }}</td>
                     </tr>
@@ -484,9 +1032,154 @@
         </table>
     </div>
 </section>
+{% endif %}
 </main>
-<footer class="pie">
-    Boccherini · Sistema de aprobación de facturas
+
+<div class="visor-backdrop" id="visorBackdrop" onclick="cerrarSiFondo(event)">
+    <div class="visor-modal" id="visorModal">
+        <div class="visor-barra">
+            <div class="visor-titulo" id="visorTitulo">Vista previa del documento</div>
+            <div class="visor-controles">
+                <button type="button" class="visor-btn" id="btnAmpliar" onclick="toggleAmpliarModal()">
+                    Ampliar
+                </button>
+                <a href="#" target="_blank" rel="noopener noreferrer" class="visor-btn" id="btnNuevaPestana">
+                    Abrir pestaña
+                </a>
+                <a href="#" class="visor-btn" id="btnDescargarModal">
+                    Descargar
+                </a>
+                <button type="button" class="visor-btn visor-btn-cerrar" onclick="cerrarVistaPrevia()">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+        <div class="visor-cuerpo" id="visorCuerpo"></div>
+    </div>
+</div>
+
+<footer class="pie-corporativo">
+    © 2026 Boccherini S.A.S. | Módulo de Aprobación de Facturas — Válido únicamente para uso interno de la empresa
 </footer>
+
+<script>
+    function abrirVistaPrevia(btn) {
+        const url = btn.dataset.url;
+        const descargaUrl = btn.dataset.descarga;
+        const nombre = btn.dataset.nombre || 'Documento';
+        const ext = nombre.split('.').pop().toLowerCase();
+
+        document.getElementById('visorTitulo').textContent = nombre;
+        document.getElementById('btnNuevaPestana').href = url;
+        document.getElementById('btnDescargarModal').href = descargaUrl;
+
+        const cuerpo = document.getElementById('visorCuerpo');
+        cuerpo.innerHTML = '';
+
+        if (ext === 'pdf') {
+            const iframe = document.createElement('iframe');
+            iframe.src = url + '#toolbar=1&navpanes=0';
+            iframe.title = nombre;
+            cuerpo.appendChild(iframe);
+        } else if (['png', 'jpg', 'jpeg', 'webp', 'gif'].includes(ext)) {
+            const img = document.createElement('img');
+            img.src = url;
+            img.alt = nombre;
+            cuerpo.appendChild(img);
+        } else {
+            cuerpo.innerHTML = `
+                <div class="visor-no-soportado">
+                    <h3>Vista previa no disponible para .${ext}</h3>
+                    <p>Los archivos de Word o Excel no se visualizan directamente en el navegador. Descarga el documento para revisarlo en tu equipo.</p>
+                    <a href="${descargaUrl}" class="boton boton-azul">Descargar documento</a>
+                </div>
+            `;
+        }
+
+        document.getElementById('visorBackdrop').classList.add('abierto');
+    }
+
+    function cerrarVistaPrevia() {
+        const backdrop = document.getElementById('visorBackdrop');
+        const modal = document.getElementById('visorModal');
+        backdrop.classList.remove('abierto', 'pantalla-completa');
+        modal.classList.remove('pantalla-completa');
+        document.getElementById('btnAmpliar').textContent = 'Ampliar';
+        document.getElementById('visorCuerpo').innerHTML = '';
+    }
+
+    function cerrarSiFondo(e) {
+        if (e.target.id === 'visorBackdrop') {
+            cerrarVistaPrevia();
+        }
+    }
+
+    function toggleAmpliarModal() {
+        const backdrop = document.getElementById('visorBackdrop');
+        const modal = document.getElementById('visorModal');
+        const btn = document.getElementById('btnAmpliar');
+        const ampliado = modal.classList.toggle('pantalla-completa');
+        backdrop.classList.toggle('pantalla-completa', ampliado);
+        btn.textContent = ampliado ? 'Reducir' : 'Ampliar';
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            cerrarVistaPrevia();
+        }
+    });
+
+    function seleccionarDecision(tipo) {
+        const panel = document.getElementById('panel-comentario');
+        const inputDecision = document.getElementById('input-decision');
+        const label = document.getElementById('label-comentario');
+        const badge = document.getElementById('badge-accion-sel');
+        const btnConfirmar = document.getElementById('btn-confirmar-decision');
+        const textarea = document.getElementById('id_comentario');
+
+        inputDecision.value = tipo;
+        panel.classList.add('activo');
+
+        if (tipo === 'APROBADA') {
+            badge.textContent = 'Acción seleccionada: Aprobar factura';
+            badge.className = 'badge-accion-sel badge-sel-aprobada';
+            label.textContent = 'Comentarios del motivo de aprobado *';
+            textarea.placeholder = 'Escribe el motivo u observación de aprobación de esta factura...';
+            btnConfirmar.textContent = 'Confirmar aprobación';
+            btnConfirmar.className = 'boton boton-verde';
+        } else {
+            badge.textContent = 'Acción seleccionada: Rechazar factura (se devuelve el mismo documento)';
+            badge.className = 'badge-accion-sel badge-sel-rechazada';
+            label.textContent = 'Comentarios del motivo del rechazo *';
+            textarea.placeholder = 'Escribe el motivo detallado del rechazo para devolver la factura a Compras...';
+            btnConfirmar.textContent = 'Confirmar rechazo';
+            btnConfirmar.className = 'boton';
+        }
+
+        textarea.focus();
+    }
+
+    function cancelarDecision() {
+        const panel = document.getElementById('panel-comentario');
+        document.getElementById('input-decision').value = '';
+        panel.classList.remove('activo');
+    }
+
+    function abrirPanelFinalizar() {
+        const panel = document.getElementById('panel-finalizar');
+        const textarea = document.getElementById('id_motivo_finalizacion');
+        if (panel) {
+            panel.classList.add('activo');
+            textarea.focus();
+        }
+    }
+
+    function cerrarPanelFinalizar() {
+        const panel = document.getElementById('panel-finalizar');
+        if (panel) {
+            panel.classList.remove('activo');
+        }
+    }
+</script>
 </body>
 </html>

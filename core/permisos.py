@@ -9,11 +9,12 @@ def perfiles_permitidos(*perfiles):
         def wrapper(request, *args, **kwargs):
             usuario = request.user
 
-            if not usuario.is_authenticated:
+            if not usuario.is_authenticated or not usuario.is_active:
                 raise PermissionDenied
 
             if (
-                usuario.perfil != "ADMINISTRADOR"
+                not usuario.is_superuser
+                and usuario.perfil != "ADMINISTRADOR"
                 and usuario.perfil not in perfiles
             ):
                 raise PermissionDenied

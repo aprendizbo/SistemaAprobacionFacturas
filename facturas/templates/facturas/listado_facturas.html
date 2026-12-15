@@ -1,13 +1,14 @@
-
+{% load static %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Listado de facturas | Boccherini</title>
+    <title>Listado de facturas | Boccherini S.A.S.</title>
 
     <style>
         :root {
+            --nav-azul: #0F1F38;
             --vino: #8F1D2C;
             --vino-oscuro: #701522;
             --azul: #1D2D44;
@@ -31,12 +32,15 @@
             font-family: "Segoe UI", Arial, sans-serif;
             background: var(--fondo);
             color: var(--texto);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
         }
 
         header {
-            background: var(--azul);
-            color: white;
-            padding: 19px 35px;
+            background: var(--nav-azul);
+            color: #FFFFFF;
+            padding: 14px 35px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -45,21 +49,49 @@
         }
 
         .marca {
-            font-size: 21px;
-            font-weight: 800;
-            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
         }
 
-        .marca span {
-            color: #DCA5AD;
+        .logo-pill {
+            background: #FFFFFF;
+            padding: 6px 14px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.18);
         }
 
-        .encabezado-derecho {
+        .marca-logo {
+            height: 30px;
+            width: auto;
+            display: block;
+        }
+
+        .marca-texto {
+            font-size: 16px;
+            font-weight: 700;
+            color: #FFFFFF;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+        }
+
+        .usuario-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #E2E8F0;
+            padding: 7px 14px;
+            border-radius: 999px;
             font-size: 13px;
-            color: #D8DEE8;
+            font-weight: 600;
         }
 
         main {
+            flex: 1;
             width: min(1450px, 94%);
             margin: 32px auto;
         }
@@ -85,6 +117,12 @@
             font-size: 14px;
         }
 
+        .botones-header {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
         .boton {
             display: inline-block;
             padding: 11px 17px;
@@ -97,24 +135,11 @@
             transition: .2s;
         }
 
-        .boton-vino {
-            background: var(--vino);
-            color: white;
-        }
-
-        .boton-vino:hover {
-            background: var(--vino-oscuro);
-        }
-
-        .boton-azul {
-            background: var(--azul);
-            color: white;
-        }
-
-        .boton-claro {
-            background: #EDF0F5;
-            color: var(--azul);
-        }
+        .boton-vino { background: var(--vino); color: white; }
+        .boton-vino:hover { background: var(--vino-oscuro); }
+        .boton-azul { background: var(--azul); color: white; }
+        .boton-verde { background: var(--verde); color: white; }
+        .boton-claro { background: #EDF0F5; color: var(--azul); }
 
         .panel {
             background: var(--blanco);
@@ -132,7 +157,7 @@
 
         .filtros {
             display: grid;
-            grid-template-columns: 2fr 1fr 1fr 1fr auto;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
             gap: 13px;
             align-items: end;
         }
@@ -177,7 +202,7 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 850px;
+            min-width: 920px;
         }
 
         thead {
@@ -205,19 +230,21 @@
             background: #FAFBFD;
         }
 
-        .numero {
-            font-weight: 800;
+        .numero { font-weight: 800; color: var(--azul); }
+        .proveedor { font-weight: 600; }
+
+        .sigla-area {
+            display: inline-block;
+            background: #E8EEF5;
             color: var(--azul);
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: 800;
+            margin-right: 4px;
         }
 
-        .proveedor {
-            font-weight: 600;
-        }
-
-        .valor {
-            font-weight: 700;
-            white-space: nowrap;
-        }
+        .valor { font-weight: 700; white-space: nowrap; }
 
         .estado {
             display: inline-block;
@@ -228,25 +255,11 @@
             white-space: nowrap;
         }
 
-        .pendiente {
-            background: #FFF3CD;
-            color: #856404;
-        }
-
-        .aprobada {
-            background: #D9F2E5;
-            color: #176B43;
-        }
-
-        .rechazada {
-            background: #FCE0E0;
-            color: #A52828;
-        }
-
-        .vencida {
-            background: #FCE8D5;
-            color: #9A4D0C;
-        }
+        .pendiente { background: #FFF3CD; color: #856404; }
+        .aprobada { background: #D9F2E5; color: #176B43; }
+        .rechazada { background: #FCE0E0; color: #A52828; }
+        .finalizada { background: #E2E8F0; color: #334155; }
+        .vencida { background: #FCE8D5; color: #9A4D0C; }
 
         .accion-detalle {
             color: var(--vino);
@@ -284,11 +297,13 @@
             font-size: 13px;
         }
 
-        .pie {
+        footer.pie-corporativo {
+            background: var(--nav-azul);
+            color: #CBD5E1;
             text-align: center;
-            color: var(--gris);
-            font-size: 11px;
-            padding: 20px;
+            padding: 15px 20px;
+            font-size: 12px;
+            margin-top: auto;
         }
 
         @media (max-width: 1050px) {
@@ -297,28 +312,23 @@
             }
         }
 
-        @media (max-width: 600px) {
+        @media (max-width: 720px) {
             header {
-                padding: 17px;
+                padding: 14px 16px;
             }
-
             main {
                 width: 94%;
                 margin: 22px auto;
             }
-
             .titulo h1 {
                 font-size: 22px;
             }
-
             .filtros {
                 grid-template-columns: 1fr;
             }
-
             .panel {
                 padding: 16px;
             }
-
             .acciones-filtro {
                 flex-wrap: wrap;
             }
@@ -329,8 +339,18 @@
 <body>
 
 <header>
-    <div class="marca">BOCCHERINI <span>|</span> GESTIÓN DE FACTURAS</div>
-    <div class="encabezado-derecho">Sistema corporativo de aprobación</div>
+    <div class="marca">
+        <div class="logo-pill">
+            <img src="{% static 'core/img/logo_boccherini.webp' %}" alt="Boccherini" class="marca-logo">
+        </div>
+        <span class="marca-texto">Gestión de Facturas</span>
+    </div>
+    <div class="usuario-pill" title="Usuario activo">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z"/>
+        </svg>
+        <span>{{ request.user.get_full_name|default:request.user.username }}</span>
+    </div>
 </header>
 
 <main>
@@ -341,9 +361,13 @@
             <p>Consulta, seguimiento y control de documentos registrados.</p>
         </div>
 
-        <div>
+        <div class="botones-header">
             <a href="{% url 'dashboard' %}" class="boton boton-azul">
                 Volver al panel
+            </a>
+
+            <a href="{% url 'reportes_excel' %}" class="boton boton-verde">
+                Reportes Excel
             </a>
 
             {% if request.user.perfil == "ADMINISTRADOR" or request.user.perfil == "CARGADOR" %}
@@ -378,6 +402,20 @@
                         placeholder="Escribe para buscar..."
                     >
                 </div>
+
+                {% if puede_filtrar_area %}
+                    <div class="campo">
+                        <label for="area">Área</label>
+                        <select name="area" id="area">
+                            <option value="">Todas las áreas</option>
+                            {% for a in areas %}
+                                <option value="{{ a.id }}" {% if area_seleccionada == a.id|stringformat:'s' %}selected{% endif %}>
+                                    {{ a.sigla }} - {{ a.nombre }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                {% endif %}
 
                 <div class="campo">
                     <label for="estado">Estado</label>
@@ -438,6 +476,7 @@
                     <tr>
                         <th>Número</th>
                         <th>Proveedor</th>
+                        <th>Área</th>
                         <th>Fecha emisión</th>
                         <th>Fecha registro</th>
                         <th>Valor</th>
@@ -459,6 +498,15 @@
                             </td>
 
                             <td>
+                                {% if factura.area %}
+                                    <span class="sigla-area">{{ factura.area.sigla }}</span>
+                                    {{ factura.area.nombre }}
+                                {% else %}
+                                    <span style="color:#94a3b8;">Sin área</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
                                 {{ factura.fecha_emision|date:"d/m/Y" }}
                             </td>
 
@@ -477,6 +525,8 @@
                                     <span class="estado aprobada">Aprobada</span>
                                 {% elif factura.estado == "RECHAZADA" %}
                                     <span class="estado rechazada">Rechazada</span>
+                                {% elif factura.estado == "FINALIZADA" %}
+                                    <span class="estado finalizada">Finalizada</span>
                                 {% elif factura.estado == "VENCIDA" %}
                                     <span class="estado vencida">Vencida</span>
                                 {% else %}
@@ -499,7 +549,7 @@
                         </tr>
                     {% empty %}
                         <tr>
-                            <td colspan="8">
+                            <td colspan="9">
                                 <div class="sin-resultados">
                                     <strong>No se encontraron facturas</strong>
                                     No hay documentos que coincidan con los filtros seleccionados.
@@ -514,8 +564,8 @@
 
 </main>
 
-<footer class="pie">
-    Boccherini · Sistema de Aprobación de Facturas · Uso interno corporativo
+<footer class="pie-corporativo">
+    © 2026 Boccherini S.A.S. | Módulo de Aprobación de Facturas — Válido únicamente para uso interno de la empresa
 </footer>
 
 </body>

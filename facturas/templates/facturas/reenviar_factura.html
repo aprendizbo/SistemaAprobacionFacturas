@@ -1,0 +1,560 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Corregir y reenviar factura | Boccherini S.A.S.</title>
+
+    <style>
+        :root {
+            --nav-azul: #0F1F38;
+            --vino: #8F1D2C;
+            --vino-oscuro: #701522;
+            --azul: #1D2D44;
+            --azul-corp: #00538C;
+            --fondo: #F3F5F8;
+            --blanco: #FFFFFF;
+            --texto: #263445;
+            --gris: #697586;
+            --borde: #E1E6ED;
+            --rojo: #B42318;
+            --sombra: 0 5px 18px rgba(29,45,68,.07);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--fondo);
+            color: var(--texto);
+            font-family: "Segoe UI", Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .encabezado {
+            background: var(--nav-azul);
+            color: #FFFFFF;
+            padding: 14px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .marca-grupo {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo-pill {
+            background: #FFFFFF;
+            padding: 6px 14px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+        }
+
+        .marca-logo {
+            height: 30px;
+            width: auto;
+            display: block;
+        }
+
+        .marca-texto {
+            font-size: 16px;
+            font-weight: 700;
+            color: #FFFFFF;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+        }
+
+        .nav-acciones {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .usuario-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #E2E8F0;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .btn-header {
+            display: inline-block;
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #FFFFFF;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: background 0.2s;
+        }
+
+        .btn-header:hover {
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .contenedor {
+            flex: 1;
+            width: min(1050px, 92%);
+            margin: 32px auto;
+        }
+
+        .titulo-principal {
+            color: var(--azul);
+            font-size: 25px;
+            margin: 0 0 8px;
+        }
+
+        .subtitulo {
+            color: var(--gris);
+            font-size: 14px;
+            margin-bottom: 22px;
+        }
+
+        .tarjeta {
+            background: var(--blanco);
+            border: 1px solid var(--borde);
+            border-radius: 11px;
+            padding: 26px 28px;
+            margin-bottom: 20px;
+            box-shadow: var(--sombra);
+        }
+
+        .titulo-seccion {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--azul);
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--vino);
+            margin: 0 0 20px;
+        }
+
+        .aviso {
+            background: #F8FAFC;
+            border: 1px solid #CBD5E1;
+            border-left: 4px solid var(--azul-corp);
+            color: #334155;
+            padding: 14px 16px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            line-height: 1.5;
+            margin-bottom: 18px;
+        }
+
+        .alerta-rechazo {
+            background: #FEF2F2;
+            border: 1px solid #FECACA;
+            border-left: 4px solid var(--vino);
+            color: #7F1D1D;
+            padding: 14px 16px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            line-height: 1.5;
+            margin-top: 18px;
+        }
+
+        .datos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .dato small {
+            display: block;
+            color: var(--gris);
+            font-size: 12px;
+            margin-bottom: 6px;
+        }
+
+        .dato strong {
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .campo {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .campo label {
+            color: #344054;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .campo input,
+        .campo select,
+        .campo textarea {
+            width: 100%;
+            box-sizing: border-box;
+            border: 1px solid #CBD2DC;
+            border-radius: 7px;
+            padding: 12px;
+            font-size: 14px;
+            background: white;
+            font-family: inherit;
+        }
+
+        .campo input:focus,
+        .campo select:focus,
+        .campo textarea:focus {
+            outline: none;
+            border-color: var(--vino);
+            box-shadow: 0 0 0 3px rgba(143,29,44,.10);
+        }
+
+        .error-list {
+            color: var(--rojo);
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        .errores-generales {
+            background: #FFF1F0;
+            border: 1px solid #F5C2C0;
+            color: #912018;
+            padding: 14px;
+            border-radius: 7px;
+            margin-bottom: 20px;
+            font-size: 13.5px;
+        }
+
+        .documento {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 15px;
+            background: #F8FAFC;
+            border: 1px solid var(--borde);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            font-size: 13.5px;
+        }
+
+        .documento:last-child {
+            margin-bottom: 0;
+        }
+
+        .documento small {
+            display: block;
+            color: var(--gris);
+            margin-top: 4px;
+        }
+
+        .badge-conservado {
+            background: #E8EEF5;
+            color: var(--azul);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .documentos-nuevos {
+            margin-top: 22px;
+            padding: 22px;
+            background: #F7F8FA;
+            border: 1px dashed #AAB3C0;
+            border-radius: 9px;
+        }
+
+        .documentos-nuevos input {
+            width: 100%;
+            margin-top: 12px;
+        }
+
+        .ayuda {
+            color: var(--gris);
+            font-size: 13px;
+            margin-top: 9px;
+            line-height: 1.5;
+        }
+
+        .acciones {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .boton {
+            display: inline-block;
+            padding: 11px 20px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            font-size: 13.5px;
+            transition: background 0.2s;
+        }
+
+        .boton-principal {
+            background: var(--vino);
+            color: white;
+        }
+
+        .boton-principal:hover {
+            background: var(--vino-oscuro);
+        }
+
+        .boton-secundario {
+            background: #E9EDF2;
+            color: var(--azul);
+        }
+
+        .boton-secundario:hover {
+            background: #DCE2EA;
+        }
+
+        footer.pie-corporativo {
+            background: var(--nav-azul);
+            color: #CBD5E1;
+            text-align: center;
+            padding: 15px 20px;
+            font-size: 12px;
+            margin-top: auto;
+        }
+
+        @media (max-width: 700px) {
+            .encabezado {
+                padding: 14px 16px;
+            }
+
+            .form-grid,
+            .datos {
+                grid-template-columns: 1fr;
+            }
+
+            .tarjeta {
+                padding: 19px;
+            }
+
+            .titulo-principal {
+                font-size: 21px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="encabezado">
+    <div class="marca-grupo">
+        <div class="logo-pill">
+            <img src="{% static 'core/img/logo_boccherini.webp' %}" alt="Boccherini" class="marca-logo">
+        </div>
+        <span class="marca-texto">Aprobación de Facturas</span>
+    </div>
+
+    <div class="nav-acciones">
+        <div class="usuario-pill" title="Usuario activo">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z"/>
+            </svg>
+            <span>{{ request.user.get_full_name|default:request.user.username }}</span>
+        </div>
+
+        <a href="{% url 'detalle_factura' factura.id %}" class="btn-header">Volver al detalle</a>
+        <a href="{% url 'dashboard' %}" class="btn-header">Panel principal</a>
+    </div>
+</header>
+
+<main class="contenedor">
+
+    <h1 class="titulo-principal">Corregir y reenviar factura</h1>
+
+    <div class="subtitulo">
+        Revisa el motivo del rechazo, corrige los datos necesarios y envía un nuevo intento de aprobación.
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="errores-generales">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <section class="tarjeta">
+        <h2 class="titulo-seccion">Factura que se va a corregir</h2>
+
+        <div class="datos">
+            <div class="dato">
+                <small>Número actual</small>
+                <strong>{{ factura.numero_factura }}</strong>
+            </div>
+
+            <div class="dato">
+                <small>Proveedor</small>
+                <strong>{{ factura.proveedor }}</strong>
+            </div>
+
+            <div class="dato">
+                <small>Área actual</small>
+                <strong>
+                    {% if factura.area %}
+                        {{ factura.area.sigla }} — {{ factura.area.nombre }}
+                    {% else %}
+                        Sin asignar
+                    {% endif %}
+                </strong>
+            </div>
+
+            <div class="dato">
+                <small>Valor actual</small>
+                <strong>$ {{ factura.valor|floatformat:2 }}</strong>
+            </div>
+        </div>
+
+        {% for sol in factura.solicitudes_aprobacion.all %}
+            {% if sol.estado == "RECHAZADA" and forloop.first %}
+                <div class="alerta-rechazo">
+                    <strong>Motivo del último rechazo (Intento #{{ sol.numero_intento }}):</strong><br>
+                    {{ sol.comentario|default:"Sin observación registrada." }}
+                </div>
+            {% endif %}
+        {% endfor %}
+    </section>
+
+    <section class="tarjeta">
+
+        <h2 class="titulo-seccion">Documentos adjuntos actuales</h2>
+
+        <div class="aviso">
+            Los documentos ya cargados se conservan como respaldo de trazabilidad y seguirán disponibles para el aprobador en el nuevo intento. Solo debes adjuntar un archivo nuevo si el soporte anterior tenía errores o fue reemplazado.
+        </div>
+
+        {% for documento in factura.documentos.all %}
+            <div class="documento">
+                <div>
+                    <strong>
+                        {{ documento.nombre_original|default:"Documento sin nombre" }}
+                    </strong>
+                    <small>
+                        Cargado: {{ documento.fecha_carga|date:"d/m/Y H:i" }}
+                        {% if documento.solicitud %}
+                            · Intento #{{ documento.solicitud.numero_intento }}
+                        {% endif %}
+                    </small>
+                </div>
+                <span class="badge-conservado">Vigente y conservado</span>
+            </div>
+        {% empty %}
+            <p class="ayuda">No hay documentos anteriores registrados.</p>
+        {% endfor %}
+
+    </section>
+
+    <section class="tarjeta">
+
+        <h2 class="titulo-seccion">Corregir información de la factura</h2>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {% if formulario.non_field_errors %}
+                <div class="errores-generales">
+                    {% for error in formulario.non_field_errors %}
+                        <div>{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="form-grid">
+
+                {% for field in formulario %}
+                    <div class="campo">
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.errors %}
+                            <div class="error-list">
+                                {% for error in field.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+
+            </div>
+
+            <div class="documentos-nuevos">
+
+                <h2 class="titulo-seccion">Adjuntar documento nuevo (Opcional)</h2>
+
+                <label for="id_documentos"
+                       style="font-weight:600;color:#344054;font-size:14px;">
+                    Seleccionar archivo nuevo solo si deseas reemplazar o complementar el soporte
+                </label>
+
+                <input
+                    type="file"
+                    id="id_documentos"
+                    name="documentos"
+                    multiple
+                    accept=".pdf,.xls,.xlsx,.doc,.docx"
+                >
+
+                <div class="ayuda">
+                    Si no seleccionas ningún archivo, la factura se reenviará con el documento original ya cargado. Formatos permitidos: PDF, XLS, XLSX, DOC y DOCX (máx. 10 MB por archivo).
+                </div>
+
+            </div>
+
+            <div class="acciones">
+
+                <a href="{% url 'detalle_factura' factura.id %}"
+                   class="boton boton-secundario">
+                    Cancelar
+                </a>
+
+                <button type="submit" class="boton boton-principal">
+                    Reenviar a aprobación
+                </button>
+
+            </div>
+
+        </form>
+    </section>
+
+</main>
+
+<footer class="pie-corporativo">
+    © 2026 Boccherini S.A.S. | Módulo de Aprobación de Facturas — Válido únicamente para uso interno de la empresa
+</footer>
+
+</body>
+</html>

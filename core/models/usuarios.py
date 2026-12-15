@@ -16,6 +16,15 @@ class Usuario(AbstractUser):
         default=Perfil.CARGADOR,
         verbose_name='Perfil de usuario'
     )
+    area = models.ForeignKey(
+        'core.Area',
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='usuarios',
+        verbose_name='Área asignada',
+        help_text='Área a la que pertenece el usuario (obligatorio para aprobadores).'
+    )
 
     def __str__(self):
         return self.get_full_name() or self.username

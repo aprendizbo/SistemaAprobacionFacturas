@@ -1,5 +1,6 @@
 from datetime import date, datetime, time, timedelta
 
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.utils import timezone
 from django.core import mail
@@ -143,33 +144,33 @@ class CrearSolicitudAprobacionTests(TestCase):
 
 
 class DecidirSolicitudAprobacionTests(TestCase):
-    
+
     def setUp(self):
         from django.contrib.auth import get_user_model
         from decimal import Decimal
         from facturas.models import Factura
         from facturas.services.aprobaciones import crear_solicitud_aprobacion
-        
+
         self.Usuario = get_user_model()
-        
+
         self.cargador = self.Usuario.objects.create_user(
             username="cargador_decision",
             password="Prueba123!",
             perfil="CARGADOR"
         )
-        
+
         self.aprobador1 = self.Usuario.objects.create_user(
             username="aprobador_decision1",
             password="Prueba123!",
             perfil="APROBADOR"
         )
-        
+
         self.aprobador2 = self.Usuario.objects.create_user(
             username="aprobador_decision2",
             password="Prueba123!",
             perfil="APROBADOR"
         )
-        
+
         self.factura = Factura.objects.create(
             numero_factura="DECISION-001",
             proveedor="Proveedor de prueba",
@@ -178,7 +179,7 @@ class DecidirSolicitudAprobacionTests(TestCase):
             valor=Decimal("150000.00"),
             cargada_por=self.cargador
         )
-        
+
         # Generar una solicitud pendiente para que los tests la puedan decidir
         self.solicitud = crear_solicitud_aprobacion(self.factura, self.cargador)
 
@@ -186,38 +187,70 @@ class DecidirSolicitudAprobacionTests(TestCase):
         from facturas.services.aprobaciones import (
             decidir_solicitud_aprobacion
         )
-        
+        archivo = SimpleUploadedFile(
+            "respuesta_aprobacion.pdf",
+            b"%PDF-1.4\nDocumento de prueba\n%%EOF",
+            content_type="application/pdf",
+        )
         decidir_solicitud_aprobacion(
             solicitud_id=self.solicitud.pk,
             aprobador=self.aprobador1,
             decision="APROBADA",
-            comentario="Cumple con todos los requisitos"
+            comentario="Cumple con todos los requisitos",
+            documento_respuesta=archivo,
         )
-        
         self.solicitud.refresh_from_db()
         self.factura.refresh_from_db()
-        
+
         self.assertEqual(self.solicitud.estado, "APROBADA")
         self.assertEqual(self.factura.estado, "APROBADA")
         self.assertEqual(self.solicitud.decidido_por, self.aprobador1)
+        self.assertEqual(
+            self.solicitud.comentario,
+            "Cumple con todos los requisitos",
+        )
+
+        documento = self.solicitud.documentos_respuesta.get()
+        self.assertEqual(documento.cargado_por, self.aprobador1)
+        self.assertEqual(
+            documento.nombre_original,
+            "respuesta_aprobacion.pdf",
+        )
+        self.assertTrue(documento.archivo.name)
+        self.addCleanup(documento.archivo.delete, save=False)
 
     def test_rechazar_solicitud(self):
         from facturas.services.aprobaciones import (
             decidir_solicitud_aprobacion
         )
-        
+        archivo = SimpleUploadedFile(
+            "respuesta_rechazo.pdf",
+            b"%PDF-1.4\nDocumento de rechazo\n%%EOF",
+            content_type="application/pdf",
+        )
         decidir_solicitud_aprobacion(
             solicitud_id=self.solicitud.pk,
             aprobador=self.aprobador2,
             decision="RECHAZADA",
-            comentario="Faltan soportes"
+            comentario="Faltan soportes",
+            documento_respuesta=archivo,
         )
-        
         self.solicitud.refresh_from_db()
         self.factura.refresh_from_db()
-        
+
         self.assertEqual(self.solicitud.estado, "RECHAZADA")
         self.assertEqual(self.factura.estado, "RECHAZADA")
+        self.assertEqual(self.solicitud.decidido_por, self.aprobador2)
+        self.assertEqual(self.solicitud.comentario, "Faltan soportes")
+
+        documento = self.solicitud.documentos_respuesta.get()
+        self.assertEqual(documento.cargado_por, self.aprobador2)
+        self.assertEqual(
+            documento.nombre_original,
+            "respuesta_rechazo.pdf",
+        )
+        self.assertTrue(documento.archivo.name)
+        self.addCleanup(documento.archivo.delete, save=False)
 
 
 class ProcesarSolicitudesVencidasTests(TestCase):
@@ -260,16 +293,16 @@ class ProcesarSolicitudesVencidasTests(TestCase):
             NovedadFactura,
             RegistroAuditoria,
         )
-        
+
         fecha_futura = self.solicitud.fecha_limite + timedelta(seconds=1)
-        
+
         cantidad = procesar_solicitudes_vencidas(
             fecha_actual=fecha_futura
         )
-        
+
         self.solicitud.refresh_from_db()
         self.factura.refresh_from_db()
-        
+
         self.assertEqual(cantidad, 1)
         self.assertEqual(
             self.solicitud.estado,
@@ -330,7 +363,7 @@ class NotificacionesNuevaFacturaTests(TestCase):
 
         # 2. Comprueba que se dejaron creadas las notificaciones y/o correos pendientes en BD
         # (Descomenta y ajusta las siguientes líneas según la estructura de tus modelos)
-        
+
         # self.assertTrue(Notificacion.objects.filter(factura=factura).exists())
         # self.assertTrue(CorreoPendiente.objects.filter(factura=factura, estado="PENDIENTE").exists())
 
@@ -343,9 +376,9 @@ class NotificacionesDecisionTests(TestCase):
         from facturas.services.aprobaciones import (
             crear_solicitud_aprobacion,
         )
-        
+
         Usuario = get_user_model()
-        
+
         self.cargador = Usuario.objects.create_user(
             username="cargador_decision_notif",
             password="Prueba123!",
@@ -372,45 +405,72 @@ class NotificacionesDecisionTests(TestCase):
             valor=Decimal("150000.00"),
             cargada_por=self.cargador,
         )
-        
+
         # Creamos la solicitud inicial
         self.solicitud = crear_solicitud_aprobacion(self.factura, self.cargador)
-        
+
         # Limpiamos la bandeja de salida por si el crear_solicitud_aprobacion generó algo
         mail.outbox.clear()
 
     def test_notifica_factura_aprobada(self):
         from facturas.services.aprobaciones import decidir_solicitud_aprobacion
-        # from facturas.models import Notificacion, CorreoPendiente
-        
+
+        archivo = SimpleUploadedFile(
+            "respuesta_aprobacion_notificacion.pdf",
+            b"%PDF-1.4\nDocumento de prueba\n%%EOF",
+            content_type="application/pdf",
+        )
         decidir_solicitud_aprobacion(
             solicitud_id=self.solicitud.pk,
             aprobador=self.aprobador,
             decision="APROBADA",
-            comentario="Cumple con todos los requisitos"
+            comentario="Cumple con todos los requisitos",
+            documento_respuesta=archivo,
         )
-        
-        # Asegurarnos de que no se envió directamente
-        self.assertEqual(len(mail.outbox), 0, "No deben enviarse correos reales inmediatamente al aprobar.")
-        
-        # Validaciones de registros en BD (Descomentar según tus modelos)
-        # self.assertTrue(Notificacion.objects.filter(factura=self.factura).exists())
-        # self.assertTrue(CorreoPendiente.objects.filter(factura=self.factura, estado="PENDIENTE").exists())
+        self.solicitud.refresh_from_db()
+        self.assertEqual(self.solicitud.estado, "APROBADA")
+        self.assertEqual(
+            self.solicitud.comentario,
+            "Cumple con todos los requisitos",
+        )
+
+        documento = self.solicitud.documentos_respuesta.get()
+        self.assertEqual(documento.cargado_por, self.aprobador)
+        self.assertTrue(documento.archivo.name)
+        self.addCleanup(documento.archivo.delete, save=False)
+
+        self.assertEqual(
+            len(mail.outbox),
+            0,
+            "No deben enviarse correos reales inmediatamente al aprobar.",
+        )
 
     def test_notifica_factura_rechazada(self):
         from facturas.services.aprobaciones import decidir_solicitud_aprobacion
-        # from facturas.models import Notificacion, CorreoPendiente
-        
+
+        archivo = SimpleUploadedFile(
+            "respuesta_rechazo_notificacion.pdf",
+            b"%PDF-1.4\nDocumento de rechazo\n%%EOF",
+            content_type="application/pdf",
+        )
         decidir_solicitud_aprobacion(
             solicitud_id=self.solicitud.pk,
             aprobador=self.aprobador,
             decision="RECHAZADA",
-            comentario="Faltan soportes"
+            comentario="Faltan soportes",
+            documento_respuesta=archivo,
         )
-        
-        # Asegurarnos de que no se envió directamente
-        self.assertEqual(len(mail.outbox), 0, "No deben enviarse correos reales inmediatamente al rechazar.")
-        
-        # Validaciones de registros en BD (Descomentar según tus modelos)
-        # self.assertTrue(Notificacion.objects.filter(factura=self.factura).exists())
-        # self.assertTrue(CorreoPendiente.objects.filter(factura=self.factura, estado="PENDIENTE").exists())
+        self.solicitud.refresh_from_db()
+        self.assertEqual(self.solicitud.estado, "RECHAZADA")
+        self.assertEqual(self.solicitud.comentario, "Faltan soportes")
+
+        documento = self.solicitud.documentos_respuesta.get()
+        self.assertEqual(documento.cargado_por, self.aprobador)
+        self.assertTrue(documento.archivo.name)
+        self.addCleanup(documento.archivo.delete, save=False)
+
+        self.assertEqual(
+            len(mail.outbox),
+            0,
+            "No deben enviarse correos reales inmediatamente al rechazar.",
+        )

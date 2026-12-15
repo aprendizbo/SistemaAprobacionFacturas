@@ -1,20 +1,36 @@
-
 from django import forms
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 
+from core.models import Area
 from facturas.models import Factura
 
 
 Usuario = get_user_model()
 
+FIRMAS_BINARIAS_PERMITIDAS = {
+    ".pdf": (b"%PDF-",),
+    ".xlsx": (b"PK\x03\x04", b"PK\x05\x06", b"PK\x07\x08"),
+    ".docx": (b"PK\x03\x04", b"PK\x05\x06", b"PK\x07\x08"),
+    ".xls": (b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1", b"PK\x03\x04"),
+    ".doc": (b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1", b"PK\x03\x04"),
+}
+
 
 class FacturaForm(forms.ModelForm):
+    area = forms.ModelChoiceField(
+        queryset=Area.objects.filter(activa=True).order_by("nombre"),
+        required=True,
+        empty_label="Seleccione un área...",
+        label="Área destino",
+    )
+
     class Meta:
         model = Factura
         fields = (
             "numero_factura",
             "proveedor",
+            "area",
             "fecha_emision",
             "fecha_vencimiento",
             "valor",
@@ -26,23 +42,33 @@ class FacturaForm(forms.ModelForm):
         }
 
     def clean_numero_factura(self):
-        numero = self.cleaned_data["numero_factura"].strip()
+        return self.cleaned_data["numero_factura"].strip()
 
-        if Factura.objects.filter(
-            numero_factura__iexact=numero,
-            eliminada_logicamente=False,
-        ).exists():
-            raise ValidationError(
-                "Ya existe una factura activa con este número."
-            )
-
-        return numero
+    def clean_proveedor(self):
+        return self.cleaned_data["proveedor"].strip()
 
     def clean(self):
         cleaned_data = super().clean()
 
+        numero = cleaned_data.get("numero_factura")
+        proveedor = cleaned_data.get("proveedor")
         fecha_emision = cleaned_data.get("fecha_emision")
         fecha_vencimiento = cleaned_data.get("fecha_vencimiento")
+
+        if numero and proveedor:
+            qs_duplicada = Factura.objects.filter(
+                numero_factura__iexact=numero,
+                proveedor__iexact=proveedor,
+                eliminada_logicamente=False,
+            )
+            if self.instance and self.instance.pk:
+                qs_duplicada = qs_duplicada.exclude(pk=self.instance.pk)
+
+            if qs_duplicada.exists():
+                self.add_error(
+                    "numero_factura",
+                    "Ya existe una factura activa con este número para el mismo proveedor.",
+                )
 
         if (
             fecha_emision
@@ -65,25 +91,52 @@ class FacturaForm(forms.ModelForm):
         return cleaned_data
 
 
+class ReenvioFacturaForm(FacturaForm):
+    pass
+
+
 def validar_documentos(archivos):
-    extensiones_permitidas = {".pdf", ".xls", ".xlsx", ".doc", ".docx"}
+    extensiones_permitidas = set(FIRMAS_BINARIAS_PERMITIDAS.keys())
     maximo_por_archivo = 10 * 1024 * 1024
 
     if not archivos:
         raise ValidationError("Debes adjuntar al menos un documento.")
 
     for archivo in archivos:
-        nombre = archivo.name.lower()
+        nombre_original = (archivo.name or "").strip()
+
+        if not nombre_original or "/" in nombre_original or "\\" in nombre_original or ".." in nombre_original:
+            raise ValidationError(
+                "El nombre del archivo contiene caracteres no permitidos."
+            )
+
+        nombre = nombre_original.lower()
         extension = "." + nombre.rsplit(".", 1)[-1] if "." in nombre else ""
 
         if extension not in extensiones_permitidas:
             raise ValidationError(
-                f"El archivo {archivo.name} tiene un formato no permitido."
+                f"El archivo {nombre_original} tiene un formato no permitido."
+            )
+
+        if archivo.size <= 0:
+            raise ValidationError(
+                f"El archivo {nombre_original} está vacío."
             )
 
         if archivo.size > maximo_por_archivo:
             raise ValidationError(
-                f"El archivo {archivo.name} supera el máximo de 10 MB."
+                f"El archivo {nombre_original} supera el máximo de 10 MB."
+            )
+
+        try:
+            cabecera = archivo.read(8)
+        finally:
+            archivo.seek(0)
+
+        firmas_validas = FIRMAS_BINARIAS_PERMITIDAS[extension]
+        if not any(cabecera.startswith(firma) for firma in firmas_validas):
+            raise ValidationError(
+                f"El contenido del archivo {nombre_original} no corresponde a un documento {extension.upper()} válido."
             )
 
     return archivos

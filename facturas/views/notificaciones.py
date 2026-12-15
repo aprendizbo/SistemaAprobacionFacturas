@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -12,19 +13,21 @@ from facturas.permissions.acceso import (
 
 @login_required
 def notificaciones_view(request):
+    if not request.user.is_active:
+        return HttpResponseForbidden("Tu cuenta no está habilitada.")
+
     notificaciones = NotificacionInterna.objects.filter(
         destinatario=request.user
     ).select_related(
         "factura",
         "solicitud",
         "novedad",
-    )
+    ).order_by("-fecha_creacion")
 
     filtro = request.GET.get("filtro", "todas")
 
     if filtro == "no_leidas":
         notificaciones = notificaciones.filter(leida=False)
-
     elif filtro == "leidas":
         notificaciones = notificaciones.filter(leida=True)
 
@@ -49,6 +52,9 @@ def notificaciones_view(request):
 @login_required
 @require_POST
 def marcar_notificacion_leida(request, notificacion_id):
+    if not request.user.is_active:
+        return HttpResponseForbidden("Tu cuenta no está habilitada.")
+
     notificacion = get_object_or_404(
         NotificacionInterna,
         pk=notificacion_id,
@@ -67,6 +73,9 @@ def marcar_notificacion_leida(request, notificacion_id):
 
 @login_required
 def abrir_notificacion(request, notificacion_id):
+    if not request.user.is_active:
+        return HttpResponseForbidden("Tu cuenta no está habilitada.")
+
     notificacion = get_object_or_404(
         NotificacionInterna.objects.select_related(
             "factura",
@@ -77,15 +86,10 @@ def abrir_notificacion(request, notificacion_id):
         destinatario=request.user,
     )
 
-    # Obtener la factura relacionada, incluso si viene
-    # asociada indirectamente mediante una solicitud o novedad.
     factura = None
     if notificacion.novedad_id:
         novedad = notificacion.novedad
-        if not usuario_puede_ver_novedad(
-            request.user,
-            novedad,
-        ):
+        if not usuario_puede_ver_novedad(request.user, novedad):
             messages.error(
                 request,
                 "No tienes permiso para consultar esta novedad.",
@@ -99,26 +103,27 @@ def abrir_notificacion(request, notificacion_id):
     elif notificacion.factura_id:
         factura = notificacion.factura
 
-    # Validar acceso a la factura, cuando exista.
     if factura:
-        if not usuario_puede_ver_factura(
-            request.user,
-            factura,
+        if factura.eliminada_logicamente and not (
+            request.user.is_superuser or request.user.perfil == "ADMINISTRADOR"
         ):
+            messages.error(
+                request,
+                "La factura asociada ya no se encuentra disponible.",
+            )
+            return redirect("notificaciones")
+
+        if not usuario_puede_ver_factura(request.user, factura):
             messages.error(
                 request,
                 "No tienes permiso para consultar esta factura.",
             )
             return redirect("notificaciones")
 
-    # Marcar la notificación como leída al abrirla
     notificacion.marcar_como_leida()
 
     if factura:
         return redirect("detalle_factura", factura_id=factura.pk)
-    else:
-        # En caso de que la notificación no esté asociada a ninguna factura,
-        # o sea una notificación general del sistema, se devuelve a la vista
-        # de notificaciones informando al respecto
-        messages.info(request, "Esta notificación no tiene detalles adicionales.")
-        return redirect("notificaciones")
+
+    messages.info(request, "Esta notificación no tiene detalles adicionales.")
+    return redirect("notificaciones")

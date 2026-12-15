@@ -1,0 +1,515 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reportes Excel | Boccherini S.A.S.</title>
+    <style>
+        :root {
+            --nav-azul: #0F1F38;
+            --azul: #1D2D44;
+            --azul-corp: #00538C;
+            --vino: #8F1D2C;
+            --vino-hover: #711522;
+            --verde: #15803D;
+            --fondo: #F3F5F8;
+            --texto: #263445;
+            --gris: #64748B;
+            --borde: #E2E8F0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        body {
+            background: var(--fondo);
+            color: var(--texto);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header.topbar {
+            background: var(--nav-azul);
+            color: #FFFFFF;
+            padding: 14px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .marca {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo-pill {
+            background: #FFFFFF;
+            padding: 6px 14px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+        }
+
+        .marca-logo {
+            height: 30px;
+            width: auto;
+            display: block;
+        }
+
+        .marca-texto {
+            font-size: 16px;
+            font-weight: 700;
+            color: #FFFFFF;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+        }
+
+        .nav-acciones {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .usuario-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #E2E8F0;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .btn-header {
+            display: inline-block;
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #FFFFFF;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: background 0.2s;
+        }
+
+        .btn-header:hover {
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .btn-header-vino {
+            background: var(--vino);
+            border-color: var(--vino);
+        }
+
+        .btn-header-vino:hover {
+            background: var(--vino-hover);
+        }
+
+        main.container {
+            flex: 1;
+            width: 100%;
+            max-width: 1250px;
+            margin: 28px auto;
+            padding: 0 22px;
+        }
+
+        .titulo-pagina {
+            margin-bottom: 20px;
+        }
+
+        .titulo-pagina h1 {
+            font-size: 24px;
+            color: var(--azul);
+            margin-bottom: 4px;
+        }
+
+        .titulo-pagina p {
+            font-size: 13.5px;
+            color: var(--gris);
+        }
+
+        .card {
+            background: #FFFFFF;
+            border-radius: 12px;
+            padding: 22px 24px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 12px rgba(29, 45, 68, 0.05);
+            border: 1px solid var(--borde);
+        }
+
+        .card h2 {
+            font-size: 16.5px;
+            color: var(--azul);
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--borde);
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 14px;
+            align-items: end;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--azul);
+        }
+
+        .form-group select,
+        .form-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            font-size: 13.5px;
+            background: #FFFFFF;
+            color: var(--texto);
+            outline: none;
+        }
+
+        .form-group select:focus,
+        .form-group input:focus {
+            border-color: var(--azul-corp);
+            box-shadow: 0 0 0 3px rgba(0, 83, 140, 0.12);
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border-radius: 8px;
+            border: none;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: background 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--azul);
+            color: #FFFFFF;
+        }
+
+        .btn-primary:hover {
+            background: var(--azul-corp);
+        }
+
+        .btn-excel {
+            background: var(--verde);
+            color: #FFFFFF;
+        }
+
+        .btn-excel:hover {
+            background: #166534;
+        }
+
+        .kpis {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .kpi {
+            background: #FFFFFF;
+            border-radius: 10px;
+            padding: 18px 20px;
+            border: 1px solid var(--borde);
+            border-top: 3px solid var(--azul);
+            box-shadow: 0 2px 8px rgba(29, 45, 68, 0.04);
+        }
+
+        .kpi-verde { border-top-color: #15803D; }
+        .kpi-vino { border-top-color: #8F1D2C; }
+        .kpi-ambar { border-top-color: #B45309; }
+
+        .kpi span {
+            font-size: 11.5px;
+            color: var(--gris);
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+        }
+
+        .kpi strong {
+            display: block;
+            font-size: 23px;
+            color: var(--azul);
+            margin-top: 6px;
+        }
+
+        .tabla-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+            min-width: 780px;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px 13px;
+            background: #F8FAFC;
+            color: #475569;
+            font-size: 11.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            font-weight: 700;
+            border-bottom: 1px solid var(--borde);
+        }
+
+        td {
+            padding: 12px 13px;
+            border-bottom: 1px solid #F1F5F9;
+            vertical-align: middle;
+        }
+
+        tbody tr:hover {
+            background: #FAFBFD;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .badge-APROBADA { background: #DCFCE7; color: #166534; }
+        .badge-RECHAZADA { background: #FEE2E2; color: #991B1B; }
+        .badge-PENDIENTE { background: #FEF3C7; color: #92400E; }
+        .badge-VENCIDA { background: #FCE8D5; color: #9A4D0C; }
+
+        .sigla {
+            display: inline-block;
+            background: #E8EEF5;
+            color: var(--azul);
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-weight: 700;
+            font-size: 11.5px;
+            margin-right: 4px;
+        }
+
+        footer.pie-corporativo {
+            background: var(--nav-azul);
+            color: #CBD5E1;
+            text-align: center;
+            padding: 15px 20px;
+            font-size: 12px;
+            margin-top: auto;
+        }
+
+        @media (max-width: 720px) {
+            header.topbar {
+                padding: 14px 16px;
+            }
+            main.container {
+                padding: 0 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="marca">
+            <div class="logo-pill">
+                <img src="{% static 'core/img/logo_boccherini.webp' %}" alt="Boccherini" class="marca-logo">
+            </div>
+            <span class="marca-texto">Reportes Excel</span>
+        </div>
+
+        <div class="nav-acciones">
+            <div class="usuario-pill" title="Usuario activo">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                    <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z"/>
+                </svg>
+                <span>{{ request.user.get_full_name|default:request.user.username }}</span>
+            </div>
+
+            <a href="{% url 'listado_facturas' %}" class="btn-header">Facturas</a>
+            {% if user.is_superuser or user.perfil == 'ADMINISTRADOR' %}
+                <a href="{% url 'areas' %}" class="btn-header">Áreas</a>
+                <a href="{% url 'usuarios' %}" class="btn-header">Usuarios</a>
+            {% endif %}
+            <a href="{% url 'dashboard' %}" class="btn-header btn-header-vino">Volver al panel</a>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="titulo-pagina">
+            <h1>Centro de exportación de reportes</h1>
+            <p>Genera informes consolidados o por área organizados en libros de Excel según su sigla.</p>
+        </div>
+
+        <section class="card">
+            <h2>Filtros del reporte</h2>
+            <form method="get" id="formFiltros">
+                <div class="filters">
+                    <div class="form-group">
+                        <label for="area">Área / Libro Excel</label>
+                        <select name="area" id="area">
+                            {% if puede_global %}
+                                <option value="TODAS" {% if area_seleccionada == 'TODAS' %}selected{% endif %}>Todas las áreas (General + Libros por sigla)</option>
+                            {% endif %}
+                            {% for a in areas %}
+                                <option value="{{ a.id }}" {% if area_seleccionada == a.id|stringformat:'s' %}selected{% endif %}>
+                                    {{ a.sigla }} — {{ a.nombre }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="periodo">Periodo</label>
+                        <select name="periodo" id="periodo" onchange="toggleFechas()">
+                            <option value="SEMANA" {% if periodo_seleccionado == 'SEMANA' %}selected{% endif %}>Esta semana</option>
+                            <option value="MES" {% if periodo_seleccionado == 'MES' %}selected{% endif %}>Este mes</option>
+                            <option value="TODO" {% if periodo_seleccionado == 'TODO' %}selected{% endif %}>Histórico completo</option>
+                            <option value="RANGO" {% if periodo_seleccionado == 'RANGO' %}selected{% endif %}>Rango personalizado</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="estado">Estado</label>
+                        <select name="estado" id="estado">
+                            <option value="TODAS" {% if estado_seleccionado == 'TODAS' %}selected{% endif %}>Todas (Aprobadas, Rechazadas y Pendientes)</option>
+                            <option value="APROBADA" {% if estado_seleccionado == 'APROBADA' %}selected{% endif %}>Solo Aprobadas</option>
+                            <option value="RECHAZADA" {% if estado_seleccionado == 'RECHAZADA' %}selected{% endif %}>Solo Rechazadas</option>
+                            <option value="PENDIENTE" {% if estado_seleccionado == 'PENDIENTE' %}selected{% endif %}>Solo Pendientes</option>
+                            <option value="VENCIDA" {% if estado_seleccionado == 'VENCIDA' %}selected{% endif %}>Solo Vencidas</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group rango-fecha" style="display:none;">
+                        <label for="fecha_inicio">Desde</label>
+                        <input type="date" name="fecha_inicio" id="fecha_inicio" value="{{ fecha_inicio }}">
+                    </div>
+
+                    <div class="form-group rango-fecha" style="display:none;">
+                        <label for="fecha_fin">Hasta</label>
+                        <input type="date" name="fecha_fin" id="fecha_fin" value="{{ fecha_fin }}">
+                    </div>
+                </div>
+
+                <div class="btn-row">
+                    <button type="submit" class="btn btn-primary">
+                        Aplicar filtros
+                    </button>
+                    <button type="button" class="btn btn-excel" onclick="descargarExcel()">
+                        <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                            <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/>
+                            <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708z"/>
+                        </svg>
+                        Descargar Excel (.xlsx)
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <section class="kpis">
+            <div class="kpi"><span>Total Facturas</span><strong>{{ total_facturas }}</strong></div>
+            <div class="kpi"><span>Valor Total</span><strong>$ {{ total_valor|floatformat:2 }}</strong></div>
+            <div class="kpi kpi-verde"><span>Aprobadas</span><strong style="color:#15803D;">{{ total_aprobadas }}</strong></div>
+            <div class="kpi kpi-vino"><span>Rechazadas</span><strong style="color:#8F1D2C;">{{ total_rechazadas }}</strong></div>
+            <div class="kpi kpi-ambar"><span>Pendientes</span><strong style="color:#B45309;">{{ total_pendientes }}</strong></div>
+        </section>
+
+        <section class="card">
+            <h2>Vista previa (Últimas 50 facturas del filtro)</h2>
+            <div class="tabla-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>N° Factura</th>
+                            <th>Proveedor</th>
+                            <th>Área</th>
+                            <th>Emisión</th>
+                            <th>Vencimiento</th>
+                            <th>Valor</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for f in facturas %}
+                        <tr>
+                            <td><strong style="color:var(--azul);">{{ f.numero_factura }}</strong></td>
+                            <td>{{ f.proveedor }}</td>
+                            <td>
+                                {% if f.area %}
+                                    <span class="sigla">{{ f.area.sigla }}</span> {{ f.area.nombre }}
+                                {% else %}
+                                    <span style="color:#94a3b8;">Sin área</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ f.fecha_emision|date:"d/m/Y" }}</td>
+                            <td>{{ f.fecha_vencimiento|date:"d/m/Y" }}</td>
+                            <td><strong>$ {{ f.valor|floatformat:2 }}</strong></td>
+                            <td><span class="badge badge-{{ f.estado }}">{{ f.get_estado_display }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" style="text-align:center; color:#64748b; padding:28px;">
+                                No hay facturas que coincidan con los filtros seleccionados.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer class="pie-corporativo">
+        © 2026 Boccherini S.A.S. | Módulo de Aprobación de Facturas — Válido únicamente para uso interno de la empresa
+    </footer>
+
+    <script>
+        function toggleFechas() {
+            const esRango = document.getElementById('periodo').value === 'RANGO';
+            document.querySelectorAll('.rango-fecha').forEach(el => {
+                el.style.display = esRango ? 'block' : 'none';
+            });
+        }
+        function descargarExcel() {
+            const params = new URLSearchParams(new FormData(document.getElementById('formFiltros'))).toString();
+            window.location.href = "{% url 'descargar_excel' %}?" + params;
+        }
+        toggleFechas();
+    </script>
+</body>
+</html>

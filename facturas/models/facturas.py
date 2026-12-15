@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.db.models import Q
 
 
 class Factura(models.Model):
@@ -9,6 +10,7 @@ class Factura(models.Model):
         PENDIENTE = 'PENDIENTE', 'Pendiente de aprobación'
         APROBADA = 'APROBADA', 'Aprobada'
         RECHAZADA = 'RECHAZADA', 'Rechazada'
+        FINALIZADA = 'FINALIZADA', 'Finalizada'
         VENCIDA = 'VENCIDA', 'Vencida'
         ELIMINADA = 'ELIMINADA', 'Eliminada lógicamente'
 
@@ -20,6 +22,15 @@ class Factura(models.Model):
     proveedor = models.CharField(
         max_length=255,
         verbose_name='Proveedor'
+    )
+
+    area = models.ForeignKey(
+        'core.Area',
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='facturas',
+        verbose_name='Área destino'
     )
 
     fecha_emision = models.DateField(
@@ -65,7 +76,7 @@ class Factura(models.Model):
         default=False,
         verbose_name='Eliminada lógicamente'
     )
-    
+
     eliminada_por = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
@@ -74,18 +85,18 @@ class Factura(models.Model):
         related_name='facturas_eliminadas',
         verbose_name='Eliminada por'
     )
-    
+
     fecha_eliminacion = models.DateTimeField(
         null=True,
         blank=True,
         verbose_name='Fecha de eliminación'
     )
-    
+
     motivo_eliminacion = models.TextField(
         blank=True,
         verbose_name='Motivo de eliminación'
     )
-    
+
     estado_anterior_eliminacion = models.CharField(
         max_length=20,
         blank=True,
@@ -96,17 +107,32 @@ class Factura(models.Model):
         ordering = ['-fecha_creacion']
         verbose_name = 'Factura'
         verbose_name_plural = 'Facturas'
+        constraints = [
+            models.UniqueConstraint(
+                fields=['numero_factura', 'proveedor'],
+                condition=Q(eliminada_logicamente=False),
+                name='uq_factura_numero_proveedor_activa'
+            )
+        ]
+
+    def save(self, *args, **kwargs):
+        if self.numero_factura:
+            self.numero_factura = self.numero_factura.strip()
+        if self.proveedor:
+            self.proveedor = self.proveedor.strip()
+        super().save(*args, **kwargs)
 
     def __str__(self):
-        return f'{self.numero_factura} {self.proveedor}'
+        sigla = f'[{self.area.sigla}] ' if self.area else ''
+        return f'{sigla}{self.numero_factura} {self.proveedor}'
 
 
 class DocumentoFactura(models.Model):
-    
+
     factura = models.ForeignKey(
-        Factura, 
-        on_delete=models.PROTECT, 
-        related_name='documentos', 
+        Factura,
+        on_delete=models.PROTECT,
+        related_name='documentos',
         verbose_name='Factura'
     )
 
@@ -118,19 +144,19 @@ class DocumentoFactura(models.Model):
         blank=True,
         verbose_name='Intento de aprobación'
     )
-    
+
     archivo = models.FileField(
-        upload_to='facturas/documentos/%Y/%m/', 
+        upload_to='facturas/documentos/%Y/%m/',
         verbose_name='Archivo'
     )
-    
+
     nombre_original = models.CharField(
-        max_length=255, 
+        max_length=255,
         verbose_name='Nombre original'
     )
-    
+
     fecha_carga = models.DateTimeField(
-        auto_now_add=True, 
+        auto_now_add=True,
         verbose_name='Fecha de carga'
     )
 

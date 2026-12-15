@@ -1,197 +1,160 @@
+import logging
 
 from django.core.exceptions import ValidationError
+from django.core.files.storage import default_storage
 from django.db import transaction
 
+from facturas.forms import validar_documentos
 from facturas.models import (
-    Factura,
     DocumentoFactura,
+    Factura,
     RegistroAuditoria,
 )
-
 from facturas.services.aprobaciones import crear_solicitud_aprobacion
+
+
+logger = logging.getLogger(__name__)
+
+CAMPOS_PERMITIDOS_REENVIO = {
+    "numero_factura",
+    "proveedor",
+    "area",
+    "fecha_emision",
+    "fecha_vencimiento",
+    "valor",
+}
 
 
 @transaction.atomic
 def reenviar_factura(
     factura_id,
     usuario_responsable,
-    datos_corregidos=None,
+    datos_corregidos,
     documentos_nuevos=None,
 ):
     """
-    Reenvía una factura rechazada para un nuevo intento de aprobación.
-
-    Reglas:
-    - Solo puede reenviar el cargador original o un administrador.
-    - No permite reenviar facturas eliminadas.
-    - Solo permite reenviar facturas rechazadas.
-    - Conserva todos los documentos anteriores.
-    - Vincula los nuevos documentos al nuevo intento.
-    - Crea una nueva solicitud con sus aprobadores y plazo.
-    - Registra el reenvío en auditoría.
+    Corrige una factura rechazada y genera un nuevo intento de aprobación.
+    - Permite modificar datos (incluida el área) y/o adjuntar nuevos soportes.
+    - Conserva los documentos de intentos anteriores para trazabilidad.
+    - Exige que exista al menos un cambio en datos o un documento nuevo.
     """
-
-    if (
-        not usuario_responsable.is_authenticated
-        or not usuario_responsable.is_active
-    ):
-        raise ValidationError(
-            "El usuario no tiene autorización para reenviar facturas."
-        )
+    if not usuario_responsable or not usuario_responsable.is_authenticated or not usuario_responsable.is_active:
+        raise ValidationError("El usuario responsable no está habilitado.")
 
     factura = (
-        Factura.objects
-        .select_for_update()
-        .filter(pk=factura_id)
+        Factura.objects.select_for_update()
+        .select_related("area")
+        .filter(pk=factura_id, eliminada_logicamente=False)
         .first()
     )
 
     if factura is None:
-        raise ValidationError("La factura solicitada no existe.")
+        raise ValidationError("La factura indicada no existe.")
 
-    if factura.eliminada_logicamente:
-        raise ValidationError(
-            "No se puede reenviar una factura eliminada."
-        )
+    es_administrador = (
+        usuario_responsable.is_superuser
+        or usuario_responsable.perfil == "ADMINISTRADOR"
+    )
+    es_cargador_original = (
+        usuario_responsable.perfil == "CARGADOR"
+        and factura.cargada_por_id == usuario_responsable.pk
+    )
 
-    if usuario_responsable.perfil != "ADMINISTRADOR":
-        if factura.cargada_por_id != usuario_responsable.pk:
-            raise ValidationError(
-                "Solo el cargador original o un administrador "
-                "pueden reenviar esta factura."
-            )
+    if not (es_administrador or es_cargador_original):
+        raise ValidationError("No tienes permiso para reenviar esta factura.")
 
     if factura.estado != Factura.Estado.RECHAZADA:
-        raise ValidationError(
-            "Solo se pueden reenviar facturas rechazadas."
-        )
+        raise ValidationError("Solo se pueden reenviar facturas en estado Rechazada.")
 
-    documentos_nuevos = list(documentos_nuevos or [])
+    if not isinstance(datos_corregidos, dict):
+        raise ValidationError("Los datos corregidos no tienen un formato válido.")
 
-    if not documentos_nuevos:
-        raise ValidationError(
-            "Debes adjuntar al menos un documento corregido."
-        )
+    campos_no_autorizados = set(datos_corregidos.keys()) - CAMPOS_PERMITIDOS_REENVIO
+    if campos_no_autorizados:
+        raise ValidationError("Se intentó modificar un campo no autorizado.")
 
-    solicitud_anterior = (
-        factura.solicitudes_aprobacion
-        .filter(estado="RECHAZADA")
-        .order_by("-numero_intento")
-        .first()
-    )
+    archivos = [a for a in (documentos_nuevos or []) if a is not None]
+    if archivos:
+        validar_documentos(archivos)
 
-    if solicitud_anterior is None:
-        raise ValidationError(
-            "No se encontró el intento de aprobación rechazado."
-        )
+    cambios = {}
+    campos_actualizar = []
 
-    # Actualizar únicamente los campos autorizados.
-    campos_permitidos = {
-        "numero_factura",
-        "proveedor",
-        "fecha_emision",
-        "fecha_vencimiento",
-        "valor",
-    }
+    for campo in CAMPOS_PERMITIDOS_REENVIO:
+        if campo not in datos_corregidos:
+            continue
 
-    datos_corregidos = datos_corregidos or {}
+        valor_nuevo = datos_corregidos[campo]
+        if isinstance(valor_nuevo, str):
+            valor_nuevo = valor_nuevo.strip()
 
-    campos_modificados = {}
+        valor_actual = getattr(factura, campo)
 
-    for campo, valor in datos_corregidos.items():
-        if campo not in campos_permitidos:
-            raise ValidationError(
-                f"No está permitido modificar el campo: {campo}."
-            )
-
-        valor_anterior = getattr(factura, campo)
-
-        if valor_anterior != valor:
-            setattr(factura, campo, valor)
-            campos_modificados[campo] = {
-                "anterior": str(valor_anterior),
-                "nuevo": str(valor),
+        if valor_actual != valor_nuevo:
+            cambios[campo] = {
+                "antes": str(valor_actual) if valor_actual is not None else None,
+                "despues": str(valor_nuevo) if valor_nuevo is not None else None,
             }
+            setattr(factura, campo, valor_nuevo)
+            campos_actualizar.append(campo)
 
-    if factura.fecha_vencimiento < factura.fecha_emision:
+    if not cambios and not archivos:
         raise ValidationError(
-            "La fecha de vencimiento no puede ser anterior "
-            "a la fecha de emisión."
+            "Debes corregir al menos un dato de la factura o adjuntar un documento soporte nuevo antes de reenviar."
         )
 
-    factura.full_clean(
-        exclude=[
-            "cargada_por",
-            "estado",
-            "fecha_creacion",
-            "fecha_actualizacion",
-            "eliminada_por",
-            "fecha_eliminacion",
-            "motivo_eliminacion",
-            "estado_anterior_eliminacion",
-        ]
-    )
-
-    factura.estado = Factura.Estado.PENDIENTE
-    factura.save()
-
-    # Crear el nuevo intento y asignar todos los aprobadores activos.
-    nueva_solicitud = crear_solicitud_aprobacion(
-        factura,
-        usuario_responsable=usuario_responsable,
-    )
-
-    # Conservar los documentos anteriores y agregar los nuevos.
     archivos_guardados = []
 
     try:
-        for archivo in documentos_nuevos:
+        factura.estado = Factura.Estado.PENDIENTE
+        campos_actualizar.extend(["estado", "fecha_actualizacion"])
+        factura.save(update_fields=list(dict.fromkeys(campos_actualizar)))
+
+        RegistroAuditoria.objects.create(
+            usuario=usuario_responsable,
+            factura=factura,
+            accion=RegistroAuditoria.Accion.REENVIO,
+            objeto_tipo="Factura",
+            objeto_id=str(factura.pk),
+            descripcion=(
+                f"La factura {factura.numero_factura} fue corregida y reenviada "
+                f"a aprobación ({len(archivos)} documento(s) nuevo(s) adjunto(s))."
+            ),
+            datos={
+                "cambios": cambios,
+                "documentos_nuevos": len(archivos),
+                "documentos_anteriores_conservados": True,
+            },
+        )
+
+        solicitud = crear_solicitud_aprobacion(
+            factura,
+            usuario_responsable=usuario_responsable,
+        )
+
+        for archivo in archivos:
             documento = DocumentoFactura(
                 factura=factura,
-                solicitud=nueva_solicitud,
+                solicitud=solicitud,
                 nombre_original=archivo.name,
             )
-
             documento.archivo.save(
                 archivo.name,
                 archivo,
                 save=False,
             )
-
             archivos_guardados.append(documento.archivo.name)
             documento.save()
 
+        return solicitud
+
     except Exception:
-        # La transacción revierte los registros.
-        # Los archivos físicos se eliminan de forma compensatoria.
-        for nombre in archivos_guardados:
+        for ruta in archivos_guardados:
             try:
-                documento.archivo.storage.delete(nombre)
+                default_storage.delete(ruta)
             except Exception:
-                pass
-
+                logger.exception(
+                    "No fue posible eliminar el archivo residual tras fallo en reenvío: %s",
+                    ruta,
+                )
         raise
-
-    RegistroAuditoria.objects.create(
-        usuario=usuario_responsable,
-        factura=factura,
-        accion=RegistroAuditoria.Accion.REENVIO,
-        objeto_tipo="SolicitudAprobacion",
-        objeto_id=str(nueva_solicitud.pk),
-        descripcion=(
-            f"La factura {factura.numero_factura} fue corregida "
-            f"y reenviada para aprobación. "
-            f"Intento anterior: {solicitud_anterior.numero_intento}. "
-            f"Nuevo intento: {nueva_solicitud.numero_intento}."
-        ),
-        datos={
-            "intento_anterior": solicitud_anterior.numero_intento,
-            "solicitud_anterior_id": solicitud_anterior.pk,
-            "nuevo_intento": nueva_solicitud.numero_intento,
-            "nueva_solicitud_id": nueva_solicitud.pk,
-            "documentos_nuevos": len(documentos_nuevos),
-            "campos_modificados": campos_modificados,
-        },
-    )
-
-    return nueva_solicitud

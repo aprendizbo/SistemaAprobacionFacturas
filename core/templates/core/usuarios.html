@@ -1,14 +1,16 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Usuarios | Sistema de Aprobación de Facturas</title>
+    <title>Usuarios | Boccherini S.A.S.</title>
 
     <style>
         :root {
+            --nav-azul: #0F1F38;
             --azul-oscuro: #1D2D44;
-            --azul: #0B4A8B;
+            --azul: #00538C;
             --rojo: #8F1D2C;
             --fondo: #F3F5F8;
             --texto: #26364A;
@@ -19,29 +21,104 @@
 
         body {
             margin: 0;
-            font-family: Arial, Helvetica, sans-serif;
+            font-family: "Segoe UI", Arial, Helvetica, sans-serif;
             background: var(--fondo);
             color: var(--texto);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
         }
 
         header {
-            background: white;
-            padding: 18px 28px;
-            border-bottom: 1px solid #E1E6ED;
+            background: var(--nav-azul);
+            color: #FFFFFF;
+            padding: 14px 32px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .marca {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo-pill {
+            background: #FFFFFF;
+            padding: 6px 14px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+        }
+
+        .marca-logo {
+            height: 30px;
+            width: auto;
+            display: block;
         }
 
         header h1 {
             margin: 0;
-            color: var(--azul-oscuro);
-            font-size: 21px;
+            color: #FFFFFF;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+        }
+
+        .nav-acciones {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .usuario-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #E2E8F0;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .btn-header {
+            display: inline-block;
+            border-radius: 6px;
+            padding: 8px 14px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #FFFFFF;
+            font-weight: 600;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .btn-header:hover {
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .btn-header-rojo {
+            background: var(--rojo);
+            border-color: var(--rojo);
+        }
+
+        .btn-header-rojo:hover {
+            background: #711522;
         }
 
         main {
-            max-width: 1100px;
+            flex: 1;
+            width: 100%;
+            max-width: 1220px;
             margin: 28px auto;
             padding: 0 20px;
         }
@@ -51,13 +128,14 @@
             padding: 24px;
             margin-bottom: 22px;
             border-radius: 10px;
-            box-shadow: 0 3px 12px rgba(29, 45, 68, 0.08);
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 3px 12px rgba(29, 45, 68, 0.06);
         }
 
         h2 {
             margin: 0 0 18px;
             color: var(--azul-oscuro);
-            font-size: 20px;
+            font-size: 19px;
         }
 
         .formulario {
@@ -69,40 +147,95 @@
         .campo label {
             display: block;
             margin-bottom: 7px;
-            font-size: 14px;
-            font-weight: bold;
+            font-size: 13.5px;
+            font-weight: 700;
             color: var(--azul-oscuro);
         }
 
         .campo input,
         .campo select {
             width: 100%;
-            padding: 11px;
+            padding: 10px 12px;
             border: 1px solid #CBD3DD;
             border-radius: 6px;
             font-size: 14px;
+            background: white;
         }
 
         .campo input:focus,
         .campo select:focus {
-            outline: 2px solid rgba(11, 74, 139, 0.15);
+            outline: 2px solid rgba(0, 83, 140, 0.15);
             border-color: var(--azul);
+        }
+
+        .error-campo {
+            color: #B42318;
+            font-size: 12.5px;
+            margin-top: 5px;
+            font-weight: 600;
+        }
+
+        .error-campo ul {
+            margin: 0;
+            padding-left: 16px;
         }
 
         .boton {
             display: inline-block;
             border: 0;
             border-radius: 6px;
-            padding: 11px 16px;
-            background: var(--azul);
+            padding: 10px 16px;
+            background: var(--azul-oscuro);
             color: white;
-            font-weight: bold;
+            font-weight: 600;
             text-decoration: none;
             cursor: pointer;
+            font-size: 13px;
         }
 
-        .boton-secundario {
-            background: var(--rojo);
+        .boton:hover {
+            background: var(--azul);
+        }
+
+        .boton-sm {
+            padding: 6px 10px;
+            font-size: 12px;
+        }
+
+        .btn-desactivar {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+
+        .btn-desactivar:hover {
+            background: #FECACA;
+        }
+
+        .btn-activar {
+            background: #DCFCE7;
+            color: #166534;
+        }
+
+        .btn-activar:hover {
+            background: #BBF7D0;
+        }
+
+        .badge-estado {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .badge-activo {
+            background: #DCFCE7;
+            color: #166534;
+        }
+
+        .badge-inactivo {
+            background: #F1F5F9;
+            color: #64748B;
         }
 
         .acciones {
@@ -117,26 +250,41 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 14px;
+            font-size: 13.5px;
         }
 
         th, td {
             padding: 12px;
             text-align: left;
             border-bottom: 1px solid #E1E6ED;
+            vertical-align: middle;
         }
 
         th {
             color: var(--azul-oscuro);
             background: #F7F9FC;
+            font-size: 11.5px;
+            text-transform: uppercase;
         }
 
         .mensaje {
             padding: 12px 14px;
-            margin-bottom: 16px;
+            margin-bottom: 12px;
             border-radius: 6px;
+            font-size: 13.5px;
+            font-weight: 500;
+        }
+
+        .mensaje-error {
             background: #FCE8E8;
             color: #8F1D2C;
+            border: 1px solid #F5C2C7;
+        }
+
+        .mensaje-exito {
+            background: #DCFCE7;
+            color: #166534;
+            border: 1px solid #BBF7D0;
         }
 
         .ayuda {
@@ -145,16 +293,37 @@
             margin-top: 12px;
         }
 
-        @media (max-width: 650px) {
+        .form-inline-area {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .form-inline-area select {
+            padding: 6px 8px;
+            border: 1px solid #CBD3DD;
+            border-radius: 6px;
+            font-size: 13px;
+            background: white;
+        }
+
+        footer.pie-corporativo {
+            background: var(--nav-azul);
+            color: #CBD5E1;
+            text-align: center;
+            padding: 15px 20px;
+            font-size: 12px;
+            margin-top: auto;
+        }
+
+        @media (max-width: 720px) {
             header {
                 align-items: flex-start;
                 flex-direction: column;
             }
-
             .formulario {
                 grid-template-columns: 1fr;
             }
-
             .acciones {
                 grid-column: auto;
             }
@@ -164,16 +333,30 @@
 
 <body>
     <header>
-        <h1>Configuración de usuarios</h1>
-        <a class="boton boton-secundario" href="{% url 'dashboard' %}">
-            Volver al panel
-        </a>
+        <div class="marca">
+            <div class="logo-pill">
+                <img src="{% static 'core/img/logo_boccherini.webp' %}" alt="Boccherini" class="marca-logo">
+            </div>
+            <h1>Configuración de usuarios</h1>
+        </div>
+        <div class="nav-acciones">
+            <div class="usuario-pill" title="Usuario activo">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                    <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z"/>
+                </svg>
+                <span>{{ request.user.get_full_name|default:request.user.username }}</span>
+            </div>
+            <a class="btn-header" href="{% url 'areas' %}">Gestionar áreas</a>
+            <a class="btn-header btn-header-rojo" href="{% url 'dashboard' %}">Volver al panel</a>
+        </div>
     </header>
 
     <main>
         {% if messages %}
             {% for message in messages %}
-                <div class="mensaje">{{ message }}</div>
+                <div class="mensaje {% if message.tags == 'error' %}mensaje-error{% else %}mensaje-exito{% endif %}">
+                    {{ message }}
+                </div>
             {% endfor %}
         {% endif %}
 
@@ -182,41 +365,61 @@
 
             <form method="post">
                 {% csrf_token %}
+                <input type="hidden" name="accion" value="crear">
 
                 <div class="formulario">
                     <div class="campo">
                         <label for="{{ form.username.id_for_label }}">Usuario</label>
                         {{ form.username }}
+                        {% if form.username.errors %}<div class="error-campo">{{ form.username.errors }}</div>{% endif %}
                     </div>
 
                     <div class="campo">
-                        <label for="{{ form.email.id_for_label }}">Correo electrónico</label>
+                        <label for="{{ form.email.id_for_label }}">Correo electrónico (@boccherini.com.co)</label>
                         {{ form.email }}
+                        {% if form.email.errors %}<div class="error-campo">{{ form.email.errors }}</div>{% endif %}
                     </div>
 
                     <div class="campo">
                         <label for="{{ form.first_name.id_for_label }}">Nombres</label>
                         {{ form.first_name }}
+                        {% if form.first_name.errors %}<div class="error-campo">{{ form.first_name.errors }}</div>{% endif %}
                     </div>
 
                     <div class="campo">
                         <label for="{{ form.last_name.id_for_label }}">Apellidos</label>
                         {{ form.last_name }}
+                        {% if form.last_name.errors %}<div class="error-campo">{{ form.last_name.errors }}</div>{% endif %}
                     </div>
 
                     <div class="campo">
                         <label for="{{ form.perfil.id_for_label }}">Perfil</label>
                         {{ form.perfil }}
+                        {% if form.perfil.errors %}<div class="error-campo">{{ form.perfil.errors }}</div>{% endif %}
+                    </div>
+
+                    <div class="campo">
+                        <label for="id_area">Área asignada</label>
+                        <select name="area" id="id_area">
+                            <option value="">Sin área (acceso global)</option>
+                            {% for area in areas %}
+                                <option value="{{ area.id }}" {% if area_seleccionada_form == area.id|stringformat:'s' %}selected{% endif %}>
+                                    {{ area.sigla }} - {{ area.nombre }}
+                                </option>
+                            {% endfor %}
+                        </select>
                     </div>
 
                     <div class="campo">
                         <label for="{{ form.password1.id_for_label }}">Contraseña</label>
                         {{ form.password1 }}
+                        {% if form.password1.errors %}<div class="error-campo">{{ form.password1.errors }}</div>{% endif %}
                     </div>
 
                     <div class="campo">
                         <label for="{{ form.password2.id_for_label }}">Confirmar contraseña</label>
                         {{ form.password2 }}
+                        {% if form.password2.errors %}<div class="error-campo">{{ form.password2.errors }}</div>{% endif %}
                     </div>
 
                     <div class="acciones">
@@ -225,7 +428,7 @@
                 </div>
 
                 <p class="ayuda">
-                    Las contraseñas deben cumplir las reglas de seguridad configuradas en Django.
+                    Solo se permiten correos corporativos <strong>@boccherini.com.co</strong>. La contraseña debe tener mínimo 8 caracteres, combinar letras y números, y no parecerse al nombre de usuario.
                 </p>
             </form>
         </section>
@@ -241,23 +444,59 @@
                             <th>Nombre</th>
                             <th>Correo</th>
                             <th>Perfil</th>
+                            <th>Área asignada</th>
                             <th>Estado</th>
+                            <th>Acceso</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for usuario in usuarios %}
                             <tr>
-                                <td>{{ usuario.username }}</td>
+                                <td><strong>{{ usuario.username }}</strong></td>
                                 <td>{{ usuario.get_full_name|default:"—" }}</td>
                                 <td>{{ usuario.email|default:"—" }}</td>
                                 <td>{{ usuario.get_perfil_display }}</td>
                                 <td>
-                                    {% if usuario.is_active %}Activo{% else %}Inactivo{% endif %}
+                                    <form method="post" class="form-inline-area">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="accion" value="asignar_area">
+                                        <input type="hidden" name="usuario_id" value="{{ usuario.id }}">
+                                        <select name="area_id">
+                                            <option value="">Sin área (Global)</option>
+                                            {% for area in areas %}
+                                                <option value="{{ area.id }}" {% if usuario.area_id == area.id %}selected{% endif %}>
+                                                    {{ area.sigla }} - {{ area.nombre }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                        <button type="submit" class="boton boton-sm">Guardar</button>
+                                    </form>
+                                </td>
+                                <td>
+                                    {% if usuario.is_active %}
+                                        <span class="badge-estado badge-activo">Activo</span>
+                                    {% else %}
+                                        <span class="badge-estado badge-inactivo">Inactivo</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if usuario.pk != request.user.pk %}
+                                        <form method="post" style="margin:0;">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="accion" value="toggle_activo">
+                                            <input type="hidden" name="usuario_id" value="{{ usuario.id }}">
+                                            <button type="submit" class="boton boton-sm {% if usuario.is_active %}btn-desactivar{% else %}btn-activar{% endif %}">
+                                                {% if usuario.is_active %}Desactivar{% else %}Activar{% endif %}
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <span style="font-size:12px; color:#64748B;">Sesión actual</span>
+                                    {% endif %}
                                 </td>
                             </tr>
                         {% empty %}
                             <tr>
-                                <td colspan="5">No hay usuarios registrados.</td>
+                                <td colspan="7">No hay usuarios registrados.</td>
                             </tr>
                         {% endfor %}
                     </tbody>
@@ -265,5 +504,9 @@
             </div>
         </section>
     </main>
+
+    <footer class="pie-corporativo">
+        © 2026 Boccherini S.A.S. | Módulo de Aprobación de Facturas — Válido únicamente para uso interno de la empresa
+    </footer>
 </body>
 </html>
